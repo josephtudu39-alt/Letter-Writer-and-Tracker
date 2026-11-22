@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
-  /* Layout: airmail header band over a two-column desk: form on the left, the letter on kraft paper on the right. */
+  /* Layout: header band over a two-column desk: form on the left, the letter on kraft paper on the right. */
   :root {
     --bg:#efe6d2; --surface:#fbf7ec; --field:#fffdf8; --ink:#26232b; --muted:#6c5f48; --line:#dccfb0;
     --accent:#0f766e; --accent-dark:#0b5a54; --accent-ink:#ffffff; --red:#c8323f; --stripe-gap:#ffffff;
@@ -29,7 +29,15 @@
   body { margin:0; }
   .hint a { color:var(--ink); font-weight:600; text-decoration:underline; }
   .tabs .push { margin-left:auto; }
-  .conn { max-width:1300px; margin:0 auto 12px; }
+  .who { align-self:center; padding-right:8px; font-size:13px; font-weight:600; color:var(--muted); }
+  .conn { max-width:400px; margin:16px auto 12px; }
+  .chip { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:13px; }
+  .chip .dot { width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
+  .chip[data-state="ok"] .dot { background:var(--ok); }
+  .chip[data-state="saving"] .dot { background:var(--warn); }
+  .chip[data-state="err"] .dot { background:var(--err); }
+  @media (prefers-reduced-motion: no-preference) { .chip[data-state="saving"] .dot { animation:pulse 1s ease-in-out infinite; } }
+  @keyframes pulse { 50% { opacity:.3; } }
   body { background:var(--bg); color:var(--ink); font-family:var(--font-ui); font-size:14px; line-height:1.45; }
   body::before {
     content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:var(--pat-op); filter:var(--pat-filter);
@@ -39,10 +47,6 @@
   .gutter { padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
 
   header.top { position:relative; margin-bottom:22px; color:#fff; background:linear-gradient(135deg, var(--accent-dark), var(--accent)); }
-  header.top::after {
-    content:""; position:absolute; left:0; right:0; bottom:-12px; height:12px;
-    background:repeating-linear-gradient(-45deg, var(--red) 0 14px, var(--stripe-gap) 14px 24px, var(--accent) 24px 38px, var(--stripe-gap) 38px 48px);
-  }
   .top-in { display:flex; align-items:center; gap:12px; padding-block:14px; max-width:1300px; margin:0 auto; }
   .top h1 { margin:0; font-size:18px; font-weight:700; letter-spacing:.02em; display:flex; align-items:center; gap:10px; }
   .top h1 svg { width:24px; height:24px; flex:none; }
@@ -56,11 +60,7 @@
   @media (max-width:900px) { .wrap { grid-template-columns:minmax(0,1fr); } input, textarea, select { font-size:16px !important; } }
 
   .panel { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; box-shadow:var(--shadow); }
-  .panel.form { position:relative; overflow:hidden; padding-top:24px; }
-  .panel.form::before {
-    content:""; position:absolute; left:0; right:0; top:0; height:8px;
-    background:repeating-linear-gradient(-45deg, var(--red) 0 12px, var(--stripe-gap) 12px 20px, var(--accent) 20px 32px, var(--stripe-gap) 32px 40px);
-  }
+  .panel.form { position:relative; overflow:hidden; padding-top:14px; }
   label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.05em; }
   input, textarea, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; background:var(--field); color:var(--ink); }
   textarea { resize:vertical; min-height:70px; }
@@ -153,30 +153,38 @@
         Daily Letter Writer
       </h1>
       <span class="swatches" id="swatches" title="Theme colour"></span>
-      <span class="stamp">AIR MAIL</span>
+      <span class="stamp">GFS MAIL</span>
     </div>
   </header>
 
   <div class="tabs gutter" role="tablist">
-    <button class="tab" id="tabWrite" role="tab" aria-selected="true">Write a letter</button>
-    <button class="tab" id="tabReg" role="tab" aria-selected="false">Sent register <span id="regCount"></span></button>
-    <button class="tab push" id="connbtn">Connection</button>
+    <button class="tab" id="tabWrite" hidden role="tab" aria-selected="true">Write a letter</button>
+    <button class="tab" id="tabReg" hidden role="tab" aria-selected="false">Sent register <span id="regCount"></span></button>
+    <span class="who push" id="who"></span>
+    <button class="chip" id="syncchip" data-state="off" title="Sync with Google Drive" aria-live="polite"><span class="dot"></span><span id="synctext">Not connected</span></button>
+    <button class="tab" id="connbtn">Sign in</button>
   </div>
 
   <div class="gutter" id="connwrap" hidden>
     <div class="panel conn">
-      <label style="margin-top:0">Connect to your Google Drive</label>
-      <div class="hint" style="margin-top:0">Paste the web app URL from Apps Script and the access key you chose in Code.gs. They are kept in this browser only.</div>
-      <div class="row">
-        <div><label for="cUrl">Web app URL</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
-        <div><label for="cKey">Access key</label><input id="cKey" type="password" autocomplete="off"></div>
-      </div>
-      <div class="btns"><button id="cSave">Connect</button><button class="alt" id="cClose">Close</button></div>
+      <form id="authform" autocomplete="on" novalidate>
+        <label id="authTitle" style="margin-top:0">Sign in</label>
+        <div class="hint" id="authNote" style="margin-top:0"></div>
+        <div id="fUrl"><label for="cUrl">Web app URL</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+        <div id="fName"><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+        <div id="fEmail"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email"></div>
+        <div id="fPass"><label for="aPass" id="aPassLbl">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
+        <div id="fOld"><label for="aOld">Current password</label><input id="aOld" type="password" autocomplete="current-password"></div>
+        <div id="fSign"><label for="aSign">Sign-up code (ask the person who set this up)</label><input id="aSign" autocomplete="off"></div>
+        <div id="fRcode"><label for="aRcode">6-digit code from the email</label><input id="aRcode" inputmode="numeric" autocomplete="one-time-code"></div>
+        <div class="btns"><button type="submit" id="aGo">Sign in</button><button type="button" class="alt" id="cClose">Close</button></div>
+        <div class="hint" id="authLinks" style="margin-top:10px"></div>
+      </form>
       <div class="hint" id="cMsg" role="status"></div>
     </div>
   </div>
 
-  <div class="wrap gutter" id="writeview">
+  <div class="wrap gutter" id="writeview" hidden>
     <div class="panel form">
       <label for="tpl">Letter type (fills a starter text)</label>
       <select id="tpl">
@@ -275,7 +283,7 @@ Your Name</textarea>
           <input type="file" id="hrestore" accept=".json" hidden>
         </div>
       </div>
-      <div class="hint">Letters you save, with recipients and subjects, are kept in your own Google Drive, in the folder “Daily Letter Writer”. The draft you are typing is also kept in this browser.</div>
+      <div class="hint">Letters you save, with recipients and subjects, are kept in the shared Google Drive folder “Daily Letter Writer”. Letters written by the other person show only their details; the text stays private to them. The draft you are typing is also kept in this browser.</div>
     </div>
 
     <div class="panel preview-wrap" id="preview">
@@ -397,11 +405,14 @@ Your Name</textarea>
 
   /* ---------- letter preview ---------- */
   function nextRef() {
-    var t = today().replace(/-/g, ''), max = 0, re = new RegExp('^REF/' + t + '/(\\d+)$');
-    letters.forEach(function (r) { var m = (r.f.ref || '').match(re); if (m) max = Math.max(max, +m[1]); });
-    try { var c = JSON.parse(lsGet(CNT) || '{}'); if (c.date === t) max = Math.max(max, c.n || 0); } catch (e) {}
-    var n = max + 1; lsSet(CNT, JSON.stringify({ date: t, n: n }));
-    return 'REF/' + t + '/' + String(n).padStart(3, '0');
+    var t = today().replace(/-/g, ''), max = 0, prefix = 'REF/' + (me && me.code ? me.code + '/' : '') + t + '/';
+    letters.forEach(function (r) {
+      var f = String((r.f && r.f.ref) || '');
+      if (f.indexOf(prefix) === 0 && /^\d+$/.test(f.slice(prefix.length))) max = Math.max(max, +f.slice(prefix.length));
+    });
+    try { var c = JSON.parse(lsGet(CNT) || '{}'); if (c.prefix === prefix) max = Math.max(max, c.n || 0); } catch (e) {}
+    var n = max + 1; lsSet(CNT, JSON.stringify({ prefix: prefix, n: n }));
+    return prefix + String(n).padStart(3, '0');
   }
 
   function render() {
@@ -468,35 +479,64 @@ Your Name</textarea>
   $('lhremove').addEventListener('click', function () { lhImage = null; $('lhfile').value = ''; delete settings.lh; saveSettings(); render(); });
 
   /* ---------- saved data (Google Drive, through the Apps Script server) ---------- */
-  var connMem = null;
+  var SCRIPT_URL = '';   // optional: paste your web app URL here so nobody has to type it
+  var connMem = null, me = null, failedOwner = null;
   function conn() {
     if (connMem) return connMem;
     try { return JSON.parse(lsGet('dlwConn') || 'null'); } catch (e) { return null; }
   }
-  async function call(action, args) {
-    var c = conn();
-    if (!c || !c.url || !c.key) throw new Error('Not connected. Open Connection and enter your web app URL and access key.');
+  function setConn(o) { connMem = o; lsSet('dlwConn', JSON.stringify(o)); }
+  function scriptUrl() { return SCRIPT_URL || (conn() || {}).url || ''; }
+  function authErr(msg) { var e = new Error(msg || 'Please sign in.'); e.auth = true; return e; }
+  async function call(action, args, noAuth) {
+    var url = scriptUrl(), c = conn() || {};
+    if (!url) throw new Error('Enter the web app URL first.');
+    if (!noAuth && !c.token) throw authErr();
     var text;
     try {
-      var res = await fetch(c.url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ key: c.key, action: action, args: args }) });
+      var res = await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ token: noAuth ? undefined : c.token, action: action, args: args }) });
       text = await res.text();
     } catch (e) { throw new Error('Could not reach the script. Check your internet connection and the web app URL.'); }
     var j;
     try { j = JSON.parse(text); } catch (e) { throw new Error('The script did not answer correctly. Check the web app URL, and that “Who has access” is set to Anyone.'); }
-    if (!j.ok) throw new Error(j.error || 'The script returned an error.');
+    if (!j.ok) {
+      if (j.auth && !noAuth) { setConn({ url: url }); me = null; throw authErr(j.error); }
+      throw new Error(j.error || 'The script returned an error.');
+    }
     return j.data;
   }
   var api = {};
+  ['getAll', 'put', 'del', 'setSetting', 'savePdf', 'backupNow', 'sheetUrl', 'writeLetter', 'logout', 'changePassword'].forEach(function (n) {
+    api[n] = function () { return call(n, Array.prototype.slice.call(arguments)); };
+  });
+  ['signup', 'login', 'forgot', 'resetPassword'].forEach(function (n) {
+    api[n] = function () { return call(n, Array.prototype.slice.call(arguments), true); };
+  });
   ['getAll', 'put', 'del', 'setSetting', 'savePdf', 'backupNow', 'sheetUrl', 'writeLetter'].forEach(function (n) {
     api[n] = function () { return call(n, Array.prototype.slice.call(arguments)); };
   });
-  var chain = Promise.resolve();
-  function dbWrite(fn) { chain = chain.then(fn).catch(dbErr); return chain; }
+  var chain = Promise.resolve(), pending = 0, failedOps = [], lastSync = null;
+  function setSync(state, text) {
+    $('syncchip').setAttribute('data-state', state);
+    var t = $('synctext');
+    if (state === 'ok') t.textContent = 'Synced ' + (lastSync || new Date()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    else if (state === 'err') t.textContent = text || (failedOps.length ? 'Not synced. Tap to retry' : 'Could not sync. Tap to retry');
+    else if (state === 'saving') t.textContent = text || 'Saving…';
+    else t.textContent = 'Not connected';
+  }
+  function dbWrite(fn) {
+    pending++; setSync('saving');
+    chain = chain.then(fn).then(
+      function () { lastSync = new Date(); },
+      function (e) { failedOps.push(fn); failedOwner = me && me.code; dbErr(e); if (e && e.auth) notSignedIn(); }
+    ).then(function () { pending--; if (!pending) setSync(failedOps.length ? 'err' : 'ok'); });
+    return chain;
+  }
   function dbSet(coll, id, obj) { return dbWrite(function () { return api.put(coll, id, obj); }); }
   function dbDel(coll, id) { return dbWrite(function () { return api.del(coll, id); }); }
   function saveSettings() { return dbWrite(function () { return api.setSetting(settings); }); }
   function dbErr(e) {
-    var m = 'Could not save to Google Drive (' + ((e && e.message) || 'no connection') + '). Your letter is still on screen.';
+    var m = e && e.auth ? 'You are signed out. Sign in again and your changes will be saved. Your letter is still on screen.' : 'Could not save to Google Drive (' + ((e && e.message) || 'no connection') + '). Your letter is still on screen.';
     $('dbstatus').className = 'hint err'; $('dbstatus').textContent = m;
     $('regnote').className = 'hint err'; $('regnote').textContent = m;
   }
@@ -576,7 +616,8 @@ Your Name</textarea>
   function curRecord() {
     var f = {}; FIELDS.forEach(function (k) { f[k] = $(k).value; });
     var id = f.ref.trim() ? f.ref.trim().replace(/[^\w-]+/g, '-') : 'letter-' + Date.now();
-    return { id: id, saved: new Date().toISOString(), f: f };
+    var prev = letters.get(id);
+    return { id: id, saved: new Date().toISOString(), f: f, createdBy: (prev && prev.createdBy) || (me ? me.name : '') };
   }
   async function saveToHistory() {
     saveRecipient(); saveSubject();
@@ -586,7 +627,7 @@ Your Name</textarea>
   function renderHist() {
     var q = ($('histsearch').value || '').toLowerCase();
     var items = Array.from(letters.values()).sort(function (a, b) { return b.saved.localeCompare(a.saved); })
-      .filter(function (r) { return !q || JSON.stringify(r.f).toLowerCase().indexOf(q) !== -1; });
+      .filter(function (r) { return !q || (JSON.stringify(r.f) + ' ' + (r.createdBy || '')).toLowerCase().indexOf(q) !== -1; });
     $('histcount').textContent = '(' + items.length + ')';
     var box = $('histlist'); box.innerHTML = '';
     if (!items.length) { var e = document.createElement('div'); e.className = 'hint'; e.textContent = 'No letters yet.'; box.appendChild(e); return; }
@@ -596,14 +637,17 @@ Your Name</textarea>
       mk('h1', (r.f.ref || 'No ref') + '  ·  ' + fmtDate(r.f.date));
       mk('h2', r.f.subj || '(no subject)');
       mk('h3', 'To: ' + ((r.f.to || '').split('\n')[0] || '—'));
+      if (r.createdBy) mk('h3', 'By ' + r.createdBy);
       var hb = document.createElement('div'); hb.className = 'hb';
       var o = document.createElement('button'); o.textContent = 'Open'; o.addEventListener('click', function () { openRec(r); });
       var x = document.createElement('button'); x.className = 'alt'; x.textContent = 'Delete';
       arm(x, 'Delete?', function () { letters.delete(r.id); renderHist(); dbDel('letters', r.id); });
-      hb.appendChild(o); hb.appendChild(x); d.appendChild(hb); box.appendChild(d);
+      if (r.private) { mk('h3', 'The text of this letter is private to ' + (r.createdBy || 'the person who wrote it') + '.'); } else { hb.appendChild(o); hb.appendChild(x); d.appendChild(hb); }
+      box.appendChild(d);
     });
   }
   function openRec(r) {
+    if (r.private) return;
     if (hasContent()) saveToHistory();
     FIELDS.forEach(function (k) { if (r.f[k] !== undefined) $(k).value = r.f[k]; });
     $('tpl').value = ''; changed(); window.scrollTo(0, 0);
@@ -713,9 +757,9 @@ Your Name</textarea>
       fr.readAsDataURL(blob);
     });
   }
-  function showLink(msg, url, label) {
+  function showLink(msg, url, label, dlName) {
     var el = $('status'); el.className = 'hint ok'; el.textContent = msg + ' ';
-    var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; el.appendChild(a);
+    var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; if (dlName) a.download = dlName; el.appendChild(a);
   }
   async function savePdf() {
     if (typeof html2pdf === 'undefined') { setStatus('The PDF tool did not load. Check your connection and reload the page.', 'err'); return; }
@@ -733,7 +777,7 @@ Your Name</textarea>
       var res = await api.savePdf(fileName(), await blobToBase64(blob));
       var saved = await saveToHistory();
       if (saved) logFromLetter(saved);
-      showLink('PDF saved in your Drive as ' + res.name + '. It is in History and the Sent register, marked Prepared.', res.url, 'Open PDF');
+      showLink('PDF ready, and a copy is kept in the Drive folder. It is in History and the Sent register, marked Prepared.', URL.createObjectURL(blob), 'Download PDF', res.name);
     } catch (e) { setStatus('Could not save the PDF: ' + ((e && e.message) || 'try again'), 'err'); }
     holder.remove(); btn.disabled = false; btn.textContent = 'Save PDF';
   }
@@ -762,7 +806,7 @@ Your Name</textarea>
     var id = 'l-' + r.id, old = reg.get(id), to = (r.f.to || '').trim().replace(/\s*\n+\s*/g, ', ');
     if (old && old.ref === (r.f.ref || '') && old.to === to && old.subj === (r.f.subj || '')) return;
     var now = nowIso();
-    var rec = Object.assign({ id: id, date: r.f.date || today(), mode: '', track: '', status: 'Prepared', follow: '', notes: '', source: 'here', created: now },
+    var rec = Object.assign({ id: id, date: r.f.date || today(), mode: '', track: '', status: 'Prepared', follow: '', notes: '', source: 'here', created: now, createdBy: me ? me.name : '' },
       old || {}, { ref: r.f.ref || '', to: to, subj: r.f.subj || '', letterId: r.id, updated: now });
     reg.set(id, rec); dbSet('register', id, rec); renderReg();
   }
@@ -778,7 +822,7 @@ Your Name</textarea>
     if (!to && !subj) { regMsg('Add who the letter went to, or what it was about.', 'err'); return; }
     var wasEdit = !!editingId, old = wasEdit ? reg.get(editingId) : null, now = nowIso();
     var id = editingId || 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var rec = Object.assign({ source: 'manual', created: now }, old || {}, {
+    var rec = Object.assign({ source: 'manual', created: now, createdBy: me ? me.name : '' }, old || {}, {
       id: id, date: $('rdate').value, ref: $('rref').value.trim(), to: to, subj: subj, mode: $('rmode').value,
       track: $('rtrack').value.trim(), status: $('rstatus').value, follow: $('rfollow').value, notes: $('rnotes').value.trim(), updated: now });
     reg.set(id, rec); dbSet('register', id, rec);
@@ -799,6 +843,7 @@ Your Name</textarea>
     var r1 = document.createElement('div'); r1.className = 'r1';
     var when = document.createElement('span'); when.className = 'when'; when.textContent = fmtDate(r.date) || 'No date'; r1.appendChild(when);
     if (r.ref) { var rf = document.createElement('span'); rf.className = 'muted'; rf.textContent = r.ref; r1.appendChild(rf); }
+    if (r.createdBy) { var by = document.createElement('span'); by.className = 'muted'; by.textContent = 'by ' + r.createdBy; r1.appendChild(by); }
     var pill = document.createElement('span'); pill.className = 'pill st' + Math.max(0, STATUSES.indexOf(r.status)); pill.textContent = r.status || 'Sent'; r1.appendChild(pill);
     d.appendChild(r1);
     line('r2', r.subj || '(no subject)');
@@ -817,7 +862,7 @@ Your Name</textarea>
     });
     rb.appendChild(sel);
     var eb = document.createElement('button'); eb.className = 'alt'; eb.textContent = 'Edit'; eb.addEventListener('click', function () { editEntry(r); }); rb.appendChild(eb);
-    if (r.letterId && letters.has(r.letterId)) {
+    if (r.letterId && letters.has(r.letterId) && !letters.get(r.letterId).private) {
       var ob = document.createElement('button'); ob.className = 'alt'; ob.textContent = 'Open letter';
       ob.addEventListener('click', function () { showTab('write'); openRec(letters.get(r.letterId)); }); rb.appendChild(ob);
     }
@@ -846,7 +891,7 @@ Your Name</textarea>
     var items = all.filter(function (r) {
       if (st && r.status !== st) return false;
       if (md && r.mode !== md) return false;
-      return !q || [r.ref, r.to, r.subj, r.track, r.notes].join(' ').toLowerCase().indexOf(q) !== -1;
+      return !q || [r.ref, r.to, r.subj, r.track, r.notes, r.createdBy].join(' ').toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.updated || '').localeCompare(a.updated || ''); });
     var box = $('rlist'); box.innerHTML = '';
     if (!items.length) {
@@ -867,8 +912,13 @@ Your Name</textarea>
     btn.disabled = false; btn.textContent = old;
   }
 
+  var curTab = 'write';
+  function gate(on) {
+    $('tabWrite').hidden = !on; $('tabReg').hidden = !on;
+    if (!on) { $('writeview').hidden = true; $('regview').hidden = true; } else showTab(curTab);
+  }
   function showTab(name) {
-    var w = name === 'write';
+    curTab = name; var w = name === 'write';
     $('writeview').hidden = !w; $('regview').hidden = w;
     $('tabWrite').setAttribute('aria-selected', String(w)); $('tabReg').setAttribute('aria-selected', String(!w));
     if (w) scalePaper(); else renderReg();
@@ -927,55 +977,142 @@ Your Name</textarea>
   /* ---------- start ---------- */
   loadDraft();
   if (!$('date').value) $('date').value = today();
-  if (!$('ref').value) $('ref').value = nextRef();
+  if (!$('ref').value && !(conn() || {}).token) $('ref').value = nextRef();
   render(); saveDraft(); renderHist();
 
-  async function loadAll() {
+  async function loadAll(quiet) {
     var dbEl = $('dbstatus'), info = null, err = null;
+    if (!quiet) setSync('saving', 'Syncing…');
     try {
       info = await api.getAll();
       fillMap(letters, info.letters); fillMap(recips, info.recipients); fillMap(subs, info.subjects); fillMap(reg, info.register);
       settings = info.settings || {};
       if (settings.lh) lhImage = settings.lh;
+      me = info.me || null; gate(true);
+      $('who').textContent = me ? me.name : ''; $('connbtn').textContent = me ? 'Account' : 'Sign in'; $('syncchip').title = me ? 'Signed in as ' + me.name : 'Sync with Google Drive';
+      var curRef = $('ref').value.trim();   // a ref made before we knew who you are is replaced by one in your own series
+      if (!curRef || (me && me.code && /^REF\/\d{8}\/\d+$/.test(curRef) && !Array.from(letters.values()).some(function (l) { return l.f && l.f.ref === curRef; }))) $('ref').value = nextRef();
+      if (me && /Your Name\s*$/.test($('sign').value)) $('sign').value = $('sign').value.replace(/Your Name\s*$/, me.name);
       var ok = 'Saved in your Google Drive, in the folder “Daily Letter Writer”.';
       dbEl.className = 'hint ok'; dbEl.textContent = ok; $('regnote').className = 'hint ok'; $('regnote').textContent = ok;
+      lastSync = new Date(); setSync('ok');
     } catch (e) {
-      err = e;
+      err = e; setSync('err');
+      if (e && e.auth) { notSignedIn(); }
       var m = (e && e.message) || 'Could not load saved data.';
       m += ' Letters still work, but nothing is kept until this is fixed.';
       dbEl.className = 'hint err'; dbEl.textContent = m; $('regnote').className = 'hint err'; $('regnote').textContent = m;
     }
     aiReady = !!(info && info.aiReady); sample = aiReady ? true : null;
     $('aibtn').disabled = !aiReady;
-    aiStatus(aiReady ? 'Ready. Claude writes the body; you check it before saving.' : 'To write with Claude, put your key in ANTHROPIC_API_KEY at the top of Code.gs and deploy a new version.');
-    render(); renderHist(); renderReg();
+    if (!quiet) aiStatus(aiReady ? 'Ready. Claude writes the body; you check it before saving.' : 'To write with Claude, put your key in ANTHROPIC_API_KEY at the top of Code.gs and deploy a new version.');
+    render(); renderHist(); renderReg(); saveDraft();
     return err;
   }
-  function showConn(on) { $('connwrap').hidden = !on; }
-  $('connbtn').addEventListener('click', function () {
-    var c = conn() || {};
-    $('cUrl').value = c.url || ''; $('cKey').value = c.key || ''; $('cMsg').textContent = '';
-    showConn($('connwrap').hidden);
+  /* ---------- sign in, sign up, forgot and reset password, account ---------- */
+  var mode = 'signin', editUrl = false;
+  function showConn(on) { $('connwrap').hidden = !on; if (on) renderAuth(); }
+  function show(id, on) { $(id).hidden = !on; }
+  function link(text, m) { return '<a href="#" data-m="' + m + '">' + text + '</a>'; }
+  function renderAuth() {
+    var signed = !!(me && (conn() || {}).token), M = mode;
+    if (signed && M !== 'change') M = 'account';
+    if (!signed && (M === 'account' || M === 'change')) M = 'signin';
+    var t = { signin: 'Sign in', signup: 'Create your account', forgot: 'Forgot your password', reset: 'Choose a new password', account: 'Your account', change: 'Change password' }[M];
+    $('authTitle').textContent = t; $('aGo').textContent = { signin: 'Sign in', signup: 'Create account', forgot: 'Email me a code', reset: 'Save new password', account: 'Sign out', change: 'Change password' }[M];
+    show('fUrl', !SCRIPT_URL && !signed && (!(conn() || {}).url || editUrl));
+    show('fName', M === 'signup'); show('fEmail', M !== 'account' && M !== 'change');
+    show('fPass', M !== 'forgot' && M !== 'account'); show('fOld', M === 'change');
+    show('fSign', M === 'signup'); show('fRcode', M === 'reset');
+    $('aPassLbl').textContent = (M === 'signup' || M === 'reset' || M === 'change') ? 'New password (at least 8 characters)' : 'Password';
+    if (M === 'signup') $('aPassLbl').textContent = 'Password (at least 8 characters)';
+    $('aPass').setAttribute('autocomplete', (M === 'signin') ? 'current-password' : 'new-password');
+    $('authNote').textContent = { signin: '', signup: 'Each person makes their own account. You will see the other person’s letter details, never the text of their letters.', forgot: 'We email a 6-digit code to the address you signed up with.', reset: 'Enter the code from the email and your new password.', account: me ? me.name + ' (' + me.email + ')' : '', change: '' }[M];
+    $('authLinks').innerHTML = { signin: link('Create an account', 'signup') + ' · ' + link('Forgot password?', 'forgot') + (!SCRIPT_URL && (conn() || {}).url ? ' · ' + link('Change web app URL', 'url') : ''),
+      signup: 'Already have an account? ' + link('Sign in', 'signin'),
+      forgot: link('Back to sign in', 'signin') + ' · ' + link('I already have a code', 'reset'),
+      reset: link('Back to sign in', 'signin') + ' · ' + link('Send a new code', 'forgot'),
+      account: link('Change password', 'change'), change: link('Back', 'account') }[M];
+    mode = M;
+  }
+  $('authLinks').addEventListener('click', function (ev) {
+    var a = ev.target.closest('a[data-m]'); if (!a) return; ev.preventDefault();
+    mode = a.getAttribute('data-m'); $('cMsg').textContent = '';
+    if (mode === 'url') { editUrl = true; mode = 'signin'; $('cUrl').value = (conn() || {}).url || ''; } renderAuth();
   });
-  $('cClose').addEventListener('click', function () { showConn(false); });
-  $('cSave').addEventListener('click', async function () {
-    var url = $('cUrl').value.trim(), key = $('cKey').value, msg = $('cMsg');
-    msg.className = 'hint err';
-    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { msg.textContent = 'That does not look like a web app URL. It should start with https://script.google.com/ and end with /exec.'; return; }
-    if (!key) { msg.textContent = 'Enter the access key you chose in Code.gs.'; return; }
-    connMem = { url: url, key: key }; lsSet('dlwConn', JSON.stringify(connMem));
-    msg.className = 'hint'; msg.textContent = 'Connecting…';
+  function notSignedIn() {
+    me = null; $('who').textContent = ''; $('connbtn').textContent = 'Sign in'; $('syncchip').title = 'Sign in to sync';
+    setSync('off'); $('synctext').textContent = 'Signed out. Tap to sign in';
+    aiStatus('Sign in first.'); $('aibtn').disabled = true;
+    gate(false); mode = 'signin'; showConn(true);
+  }
+  function msg(cls, t) { $('cMsg').className = 'hint ' + cls; $('cMsg').textContent = t; }
+  async function signedIn(r) {
+    var url = scriptUrl();
+    setConn({ url: url, token: r.token });
+    if (failedOps.length && failedOwner !== r.me.code) failedOps = [];
+    me = r.me; $('aPass').value = ''; $('aSign').value = ''; $('aRcode').value = ''; $('aOld').value = '';
+    var ops = failedOps; failedOps = [];
     var err = await loadAll();
-    if (err) { msg.className = 'hint err'; msg.textContent = err.message; }
-    else { msg.className = 'hint ok'; msg.textContent = 'Connected.'; setTimeout(function () { showConn(false); }, 700); }
+    if (!err) ops.forEach(function (f) { dbWrite(f); }); else failedOps = ops;
+    if (err) { msg('err', err.message); return; }
+    msg('ok', 'Signed in as ' + r.me.name + '.'); setTimeout(function () { showConn(false); }, 700);
+  }
+  $('authform').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return;
+    var f = Array.prototype.filter.call($('authform').querySelectorAll('input'), function (i) { return !i.closest('[hidden]'); });
+    var k = f.indexOf(ev.target);
+    if (k > -1 && k < f.length - 1) { ev.preventDefault(); f[k + 1].focus(); }   // last field: Enter submits
+  });
+  $('authform').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var M = mode, url = scriptUrl(), em = $('aEmail').value.trim(), pw = $('aPass').value, btn = $('aGo');
+    if (!$('fUrl').hidden) {
+      url = $('cUrl').value.trim();
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { msg('err', 'That does not look like a web app URL. It should start with https://script.google.com/ and end with /exec.'); return; }
+      setConn({ url: url, token: (conn() || {}).token }); editUrl = false;
+    }
+    if ((M === 'signin' || M === 'signup' || M === 'forgot' || M === 'reset') && !/^\S+@\S+\.\S+$/.test(em)) { msg('err', 'Enter a valid email address.'); return; }
+    if ((M === 'signup' || M === 'reset' || M === 'change') && pw.length < 8) { msg('err', 'Use a password of at least 8 characters.'); return; }
+    btn.disabled = true; msg('', 'Please wait…');
+    try {
+      if (M === 'signin') { if (!pw) { msg('err', 'Enter your password.'); return; } await signedIn(await api.login(em, pw)); }
+      else if (M === 'signup') {
+        var nm = $('aName').value.trim(); if (!nm) { msg('err', 'Enter your name.'); return; }
+        await signedIn(await api.signup(nm, em, pw, $('aSign').value.trim()));
+      }
+      else if (M === 'forgot') { await api.forgot(em); mode = 'reset'; renderAuth(); msg('ok', 'If that email has an account, a code is on its way. It works for 15 minutes.'); }
+      else if (M === 'reset') {
+        var code = $('aRcode').value.trim(); if (!code) { msg('err', 'Enter the 6-digit code.'); return; }
+        await api.resetPassword(em, code, pw); $('aPass').value = ''; $('aRcode').value = ''; mode = 'signin'; renderAuth(); msg('ok', 'Password changed. Sign in with your new password.');
+      }
+      else if (M === 'change') {
+        var old = $('aOld').value; if (!old) { msg('err', 'Enter your current password.'); return; }
+        await api.changePassword(old, pw); $('aPass').value = ''; $('aOld').value = ''; mode = 'account'; renderAuth(); msg('ok', 'Password changed. Other devices will need to sign in again.');
+      }
+      else if (M === 'account') { try { await api.logout(); } catch (e) {} setConn({ url: scriptUrl() }); lsSet(DKEY, ''); location.reload(); }
+    } catch (e) { if (!(e && e.auth && M === 'change')) msg('err', e.message || 'Something went wrong.'); }
+    finally { btn.disabled = false; }
+  });
+  $('connbtn').addEventListener('click', function () { $('cMsg').textContent = ''; if (!(me && (conn() || {}).token)) mode = 'signin'; showConn($('connwrap').hidden); });
+  $('cClose').addEventListener('click', function () { showConn(false); });
+  $('syncchip').addEventListener('click', function () {
+    if (!(conn() || {}).token) { mode = 'signin'; showConn(true); return; }
+    if (failedOps.length) { var ops = failedOps; failedOps = []; ops.forEach(function (f) { dbWrite(f); }); return; }
+    loadAll();
+  });
+  function canRefresh() { return (conn() || {}).token && !pending && !failedOps.length && !$('aiprompt').disabled && document.visibilityState === 'visible'; }
+  setInterval(function () { if (canRefresh()) loadAll(true); }, 60000);
+  document.addEventListener('visibilitychange', function () {
+    if (canRefresh() && (!lastSync || Date.now() - lastSync.getTime() > 20000)) loadAll(true);
   });
   (async function init() {
     $('savepdf').disabled = false;
-    if (conn()) { await loadAll(); return; }
-    var m = 'Not connected yet. Use Connection (top right) to link your Google Drive.';
+    if ((conn() || {}).token) { gate(true); await loadAll(); return; }
+    var m = 'Not signed in yet. Sign in or create an account (top right) to keep your letters.';
     $('dbstatus').className = 'hint err'; $('dbstatus').textContent = m; $('regnote').className = 'hint err'; $('regnote').textContent = m;
-    aiStatus('Connect to your Google Drive first.');
-    showConn(true);
+    aiStatus('Sign in first.'); setSync('off'); $('synctext').textContent = 'Not signed in';
+    $('cUrl').value = (conn() || {}).url || ''; showConn(true);
   })();
 })();
 </script>

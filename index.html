@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Letter Writer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -75,6 +77,7 @@
   .hint { font-size:12px; color:var(--muted); margin-top:6px; }
   .hint.err { color:var(--err); }
   .hint.ok { color:var(--ok); }
+  .storebox { margin-top:14px; padding-top:2px; border-top:1px dashed var(--line); }
 
   .sugbox { display:none; border:1px solid var(--line); border-radius:6px; background:var(--field); margin-top:2px; box-shadow:var(--shadow); overflow:hidden; }
   .sug { padding:8px 10px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); }
@@ -116,6 +119,15 @@
   #paper .txt { white-space:pre-wrap; text-align:justify; }
   #paper .sign { margin-top:40px; white-space:pre-line; }
 
+  @page { size:A4; margin:0; }
+  @media print {
+    html, body { background:#fff !important; }
+    body::before, header.top, .tabs, #connwrap, #regview, .panel.form, .notice { display:none !important; }
+    .page, .wrap { display:block !important; padding:0 !important; margin:0 !important; max-width:none !important; }
+    .gutter { padding-left:0 !important; padding-right:0 !important; }
+    .preview-wrap { display:block !important; overflow:visible !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
+    #paper { zoom:1 !important; box-shadow:none !important; margin:0 !important; width:210mm; min-height:296mm; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
   .tabs { display:flex; flex-wrap:wrap; gap:8px; max-width:1300px; margin:0 auto; padding-block:0 12px; }
   .tab { padding:8px 18px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:999px; font-weight:600; }
   .tab[aria-selected="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
@@ -197,6 +209,12 @@
         <option value="notice">Notice / Circular</option>
       </select>
 
+      <label for="padsel">Letterpad</label>
+      <select id="padsel"></select>
+      <label for="padname">Name of this letterpad</label>
+      <input id="padname" maxlength="30" placeholder="For example: Office, Personal, Society">
+      <div class="btns"><button class="alt" id="padadd" type="button">Add another letterpad</button></div>
+
       <label for="lhmode">Letterhead style</label>
       <select id="lhmode">
         <option value="text">Typed letterhead (name + address)</option>
@@ -266,6 +284,7 @@ Your Name</textarea>
 
       <div class="btns">
         <button id="savepdf" disabled>Save PDF</button>
+        <button id="printbtn">Print</button>
         <button class="alt" id="new">New letter (next Ref.)</button>
         <button class="alt" id="clear">Clear</button>
         <button class="alt" id="histbtn">History</button>
@@ -283,7 +302,18 @@ Your Name</textarea>
           <input type="file" id="hrestore" accept=".json" hidden>
         </div>
       </div>
-      <div class="hint">Letters you save, with recipients and subjects, are kept in the shared Google Drive folder “Daily Letter Writer”. Letters written by the other person show only their details; the text stays private to them. The draft you are typing is also kept in this browser.</div>
+      <div class="storebox" id="storebox">
+        <label style="margin-top:10px">Where your letters are kept</label>
+        <div class="hint" id="storetext" style="margin-top:0"></div>
+        <div class="btns">
+          <button class="alt" id="stFolder">Link a folder</button>
+          <button class="alt" id="stBrowser">Use this browser only</button>
+          <button class="alt" id="stAllow" hidden>Allow folder access</button>
+          <button class="alt" id="stMove" hidden>Move older letters</button>
+          <button class="alt" id="stOff" hidden>Unlink</button>
+        </div>
+      </div>
+      <div class="hint">Letter details (reference, date, recipient, subject), recipients and the sent register are kept in the shared Google Drive folder “Daily Letter Writer”. The other person sees your letter details, never your letter text. The draft you are typing is also kept in this browser.</div>
     </div>
 
     <div class="panel preview-wrap" id="preview">
@@ -446,7 +476,7 @@ Your Name</textarea>
         p.style.backgroundSize = '210mm 297mm'; p.style.backgroundRepeat = 'repeat-y';
       } else p.style.backgroundImage = '';
     }
-    $('lhstatus').textContent = lhImage ? 'Letterhead image loaded' : 'No image uploaded yet';
+    $('lhstatus').textContent = lhImage ? 'Letterhead image loaded' + (store ? ' (kept in ' + store.label + ')' : '') : 'No image uploaded yet';
   }
 
   function scalePaper() {
@@ -454,8 +484,8 @@ Your Name</textarea>
     $('paper').style.zoom = s < 1 ? String(s) : '';
   }
 
-  function saveDraft() { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); lsSet(DKEY, JSON.stringify(o)); }
-  function loadDraft() { try { var o = JSON.parse(lsGet(DKEY) || 'null'); if (o) FIELDS.forEach(function (f) { if (o[f] !== undefined) $(f).value = o[f]; }); } catch (e) {} }
+  function saveDraft() { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); o.pad = curPad; lsSet(DKEY, JSON.stringify(o)); }
+  function loadDraft() { try { var o = JSON.parse(lsGet(DKEY) || 'null'); if (o) { FIELDS.forEach(function (f) { if (o[f] !== undefined) $(f).value = o[f]; }); if (o.pad !== undefined) curPad = Math.max(0, Number(o.pad) || 0); } } catch (e) {} }
   function changed() { render(); saveDraft(); }
 
   /* ---------- letterhead image ---------- */
@@ -468,15 +498,23 @@ Your Name</textarea>
         var s = Math.min(1, 1000 / img.width), c = document.createElement('canvas');
         c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-        lhImage = c.toDataURL('image/jpeg', 0.8); render();
-        if (lhImage.length < 200000) { settings.lh = lhImage; saveSettings(); }
+        lhImage = c.toDataURL('image/jpeg', 0.8); padImgs[curPad] = lhImage; render();
+        if (store) {
+          var at = curPad;
+          lqueue(function () { return store.writeImage(padImgPath(at), lhImage); }).catch(function (e) { $('lhstatus').textContent = 'Could not save the letterhead to ' + store.label + ': ' + ((e && e.message) || 'try again'); });
+          savePads();
+        }
+        else if (lhImage.length < 200000) { savePads(); }
         else $('lhstatus').textContent = 'Letterhead loaded for this visit. It is too large to keep; use a simpler image to keep it.';
       };
       img.src = fr.result;
     };
     fr.readAsDataURL(f);
   });
-  $('lhremove').addEventListener('click', function () { lhImage = null; $('lhfile').value = ''; delete settings.lh; saveSettings(); render(); });
+  $('lhremove').addEventListener('click', function () {
+    var at = curPad; lhImage = null; padImgs[at] = null; $('lhfile').value = ''; render(); savePads();
+    if (store) lqueue(function () { return store.remove(padImgPath(at)); }).catch(function () {});
+  });
 
   /* ---------- saved data (Google Drive, through the Apps Script server) ---------- */
   var SCRIPT_URL = '';   // optional: paste your web app URL here so nobody has to type it
@@ -501,19 +539,16 @@ Your Name</textarea>
     try { j = JSON.parse(text); } catch (e) { throw new Error('The script did not answer correctly. Check the web app URL, and that “Who has access” is set to Anyone.'); }
     if (!j.ok) {
       if (j.auth && !noAuth) { setConn({ url: url }); me = null; throw authErr(j.error); }
-      throw new Error(j.error || 'The script returned an error.');
+      throw new Error(j.error || ('The script answered without saying why (' + text.slice(0, 120) + '). In Apps Script use Deploy > Manage deployments > Edit > New version > Deploy, then try again.'));
     }
     return j.data;
   }
   var api = {};
-  ['getAll', 'put', 'del', 'setSetting', 'savePdf', 'backupNow', 'sheetUrl', 'writeLetter', 'logout', 'changePassword'].forEach(function (n) {
+  ['getAll', 'batch', 'put', 'del', 'setSetting', 'savePdf', 'backupNow', 'sheetUrl', 'writeLetter', 'logout', 'changePassword'].forEach(function (n) {
     api[n] = function () { return call(n, Array.prototype.slice.call(arguments)); };
   });
   ['signup', 'login', 'forgot', 'resetPassword'].forEach(function (n) {
     api[n] = function () { return call(n, Array.prototype.slice.call(arguments), true); };
-  });
-  ['getAll', 'put', 'del', 'setSetting', 'savePdf', 'backupNow', 'sheetUrl', 'writeLetter'].forEach(function (n) {
-    api[n] = function () { return call(n, Array.prototype.slice.call(arguments)); };
   });
   var chain = Promise.resolve(), pending = 0, failedOps = [], lastSync = null;
   function setSync(state, text) {
@@ -532,15 +567,358 @@ Your Name</textarea>
     ).then(function () { pending--; if (!pending) setSync(failedOps.length ? 'err' : 'ok'); });
     return chain;
   }
-  function dbSet(coll, id, obj) { return dbWrite(function () { return api.put(coll, id, obj); }); }
-  function dbDel(coll, id) { return dbWrite(function () { return api.del(coll, id); }); }
-  function saveSettings() { return dbWrite(function () { return api.setSetting(settings); }); }
+  /* Changes made within a moment of each other go to Drive in one call, which keeps saving and deleting quick. */
+  var opBuf = [], opTimer = null;
+  function queueOp(op) {
+    return new Promise(function (resolve) {
+      opBuf.push({ op: op, done: resolve });
+      if (!opTimer) opTimer = setTimeout(flushOps, 60);
+    });
+  }
+  function flushOps() {
+    opTimer = null;
+    var items = opBuf; opBuf = []; if (!items.length) return;
+    var ops = items.map(function (i) { return i.op; });
+    var p = dbWrite(function () { return api.batch(ops); });
+    items.forEach(function (i) { p.then(i.done); });
+  }
+  function dbSet(coll, id, obj) { return queueOp({ a: 'put', args: [coll, id, obj] }); }
+  function dbDel(coll, id) { return queueOp({ a: 'del', args: [coll, id] }); }
+  function saveSettings() { return queueOp({ a: 'set', args: [settings] }); }
   function dbErr(e) {
     var m = e && e.auth ? 'You are signed out. Sign in again and your changes will be saved. Your letter is still on screen.' : 'Could not save to Google Drive (' + ((e && e.message) || 'no connection') + '). Your letter is still on screen.';
     $('dbstatus').className = 'hint err'; $('dbstatus').textContent = m;
     $('regnote').className = 'hint err'; $('regnote').textContent = m;
   }
   function fillMap(map, obj) { map.clear(); Object.keys(obj || {}).forEach(function (k) { map.set(k, obj[k]); }); }
+
+
+  /* ---------- local storage: a folder on this computer, or this browser ---------- */
+  var store = null, storeFor = null, pendingHandle = null, storeNote = '', padLoaded = false, padTimer = null;
+  var localCache = new Map(), lchain = Promise.resolve();
+  var hasFS = typeof window.showDirectoryPicker === 'function';
+  function lqueue(fn) { var p = lchain.then(fn); lchain = p.catch(function () {}); return p; }   // one local write at a time
+  var idbP = null;
+  function idb() {
+    if (!idbP) idbP = new Promise(function (res, rej) {
+      try {
+        var q = indexedDB.open('dlw-local', 1);
+        q.onupgradeneeded = function () { q.result.createObjectStore('kv'); };
+        q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); };
+      } catch (e) { rej(e); }
+    });
+    return idbP;
+  }
+  function kv(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('kv', mode), r = fn(tx.objectStore('kv'));
+        tx.oncomplete = function () { res(r && r.result); }; tx.onerror = tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function kvGet(k) { return kv('readonly', function (s) { return s.get(k); }); }
+  function kvSet(k, v) { return kv('readwrite', function (s) { return s.put(v, k); }); }
+  function kvDel(k) { return kv('readwrite', function (s) { return s.delete(k); }); }
+  function kvKeys() { return kv('readonly', function (s) { return s.getAllKeys(); }); }
+  function dataUrlToBlob(u) {
+    var a = u.split(','), mime = (a[0].match(/:(.*?);/) || [])[1] || 'image/jpeg', bin = atob(a[1]), n = bin.length, arr = new Uint8Array(n);
+    while (n--) arr[n] = bin.charCodeAt(n);
+    return new Blob([arr], { type: mime });
+  }
+  function blobToDataUrl(b) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(b); }); }
+
+  function browserStore(code) {
+    var p = 'u:' + code + '/';
+    return {
+      kind: 'browser', label: 'this browser',
+      readText: async function (path) { var v = await kvGet(p + path); return typeof v === 'string' ? v : null; },
+      writeText: function (path, t) { return kvSet(p + path, t); },
+      readImage: async function (path) { var v = await kvGet(p + path); return typeof v === 'string' ? v : null; },
+      writeImage: function (path, d) { return kvSet(p + path, d); },
+      remove: function (path) { return kvDel(p + path); },
+      list: async function () { return (await kvKeys()).filter(function (k) { return typeof k === 'string' && k.indexOf(p) === 0; }).map(function (k) { return k.slice(p.length); }); }
+    };
+  }
+  function folderStore(root) {
+    async function walk(path, create) {
+      var parts = path.split('/'), name = parts.pop(), d = root;
+      for (var i = 0; i < parts.length; i++) d = await d.getDirectoryHandle(parts[i], { create: create });
+      return [d, name];
+    }
+    async function getFile(path) {
+      try { var a = await walk(path, false); return await (await a[0].getFileHandle(a[1])).getFile(); }
+      catch (e) { if (e && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError')) return null; throw e; }
+    }
+    async function put(path, data) {
+      var a = await walk(path, true), fh = await a[0].getFileHandle(a[1], { create: true }), w = await fh.createWritable();
+      await w.write(data); await w.close();
+    }
+    return {
+      kind: 'folder', label: 'the folder “' + root.name + '”', root: root,
+      readText: async function (path) { var f = await getFile(path); return f ? await f.text() : null; },
+      writeText: function (path, t) { return put(path, new Blob([t], { type: 'application/json' })); },
+      readImage: async function (path) { var f = await getFile(path); return f ? await blobToDataUrl(f) : null; },
+      writeImage: function (path, d) { return put(path, dataUrlToBlob(d)); },
+      writePdf: function (path, blob) { return put(path, blob); },
+      remove: async function (path) {
+        try { var a = await walk(path, false); await a[0].removeEntry(a[1]); }
+        catch (e) { if (!(e && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError'))) throw e; }
+      }
+    };
+  }
+  async function copyStore(from, to) {   // browser storage to a folder
+    var paths = await from.list();
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i];
+      if (/\.jpg$/i.test(p)) { var im = await from.readImage(p); if (im) await to.writeImage(p, im); }
+      else { var t = await from.readText(p); if (t != null) await to.writeText(p, t); }
+    }
+  }
+  async function ensureAccess() {   // call straight from a click, so the browser can ask
+    if (!store || store.kind !== 'folder' || !store.root.queryPermission) return true;
+    var o = { mode: 'readwrite' };
+    if ((await store.root.queryPermission(o)) === 'granted') return true;
+    return (await store.root.requestPermission(o)) === 'granted';
+  }
+  async function initStore() {
+    if (!me || storeFor === me.code) return;
+    storeFor = me.code; store = null; pendingHandle = null; storeNote = ''; padLoaded = false; localCache.clear();
+    var kind = lsGet('dlwStore:' + me.code) || '';
+    try {
+      if (kind === 'browser') store = browserStore(me.code);
+      else if (kind === 'folder') {
+        var h = await kvGet('handle:' + me.code);
+        if (h) {
+          var perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
+          if (perm === 'granted') store = folderStore(h); else pendingHandle = h;
+        }
+      }
+    } catch (e) { store = null; storeNote = 'Could not open your saved storage: ' + ((e && e.message) || e); }
+  }
+
+  var lpath = function (id) { return 'Letters/' + id + '.json'; };
+  function details(r) {   // the only parts of a letter that go to Drive when a folder or browser is linked
+    var f = r.f || {};
+    return { id: r.id, saved: r.saved, createdBy: r.createdBy || '', local: true, f: { org: f.org || '', date: f.date || '', ref: f.ref || '', to: f.to || '', subj: f.subj || '' } };
+  }
+  function driveLetter(r) { if (store) return details(r); var o = Object.assign({}, r); delete o.nolocal; delete o.local; return o; }
+  async function putLetter(r) {
+    if (store) {
+      try {
+        var copy = Object.assign({}, r); delete copy.local; delete copy.nolocal; delete copy.private;
+        await lqueue(function () { return store.writeText(lpath(r.id), JSON.stringify(copy)); });
+        r.local = true;
+      } catch (e) { setStatus('Could not save the letter text to ' + store.label + ': ' + ((e && e.message) || 'try again'), 'err'); return false; }
+    }
+    await dbSet('letters', r.id, driveLetter(r));
+    return true;
+  }
+  function putSubject(id, rec) {
+    if (!store) return dbSet('subjects', id, rec);
+    lqueue(async function () {
+      var st = JSON.parse((await store.readText('subject-texts.json')) || '{}');
+      if (rec.body) st[id] = { body: rec.body, sal: rec.sal || '' }; else delete st[id];
+      await store.writeText('subject-texts.json', JSON.stringify(st));
+    }).catch(function (e) { setStatus('Could not save to ' + store.label + ': ' + ((e && e.message) || 'try again'), 'err'); });
+    return dbSet('subjects', id, { text: rec.text, used: rec.used, count: rec.count });
+  }
+  function dropSubjectText(id) {
+    if (!store) return;
+    lqueue(async function () {
+      var st = JSON.parse((await store.readText('subject-texts.json')) || '{}');
+      if (st[id]) { delete st[id]; await store.writeText('subject-texts.json', JSON.stringify(st)); }
+    }).catch(function () {});
+  }
+
+  async function mergeLocal() {   // put the text back into the details that came from Drive
+    subs.forEach(function (v) { if (v.body) v.inDrive = true; });   // older entries still hold their text in Drive
+    if (!store) { letters.forEach(function (r) { if (r.local && !r.private) r.nolocal = true; }); return; }
+    var jobs = [];
+    letters.forEach(function (r, id) {
+      if (r.private || !r.local) return;
+      var c = localCache.get(id);
+      if (c && c.saved === r.saved) { letters.set(id, c.rec); return; }
+      jobs.push(store.readText(lpath(id)).then(function (t) {
+        var full = null; try { full = t ? JSON.parse(t) : null; } catch (e) {}
+        if (full && full.f) { var m = Object.assign({}, r, { f: Object.assign({}, r.f, full.f) }); localCache.set(id, { saved: r.saved, rec: m }); letters.set(id, m); }
+        else r.nolocal = true;
+      }).catch(function () { r.nolocal = true; }));
+    });
+    await Promise.all(jobs);
+    var st = {}; try { st = JSON.parse((await store.readText('subject-texts.json')) || '{}'); } catch (e) {}
+    subs.forEach(function (v, id) { if (st[id]) { v.body = st[id].body; v.sal = st[id].sal; } });
+  }
+  /* ---------- three letterpads ---------- */
+  var PADKEYS = ['org', 'orgsub', 'lhmode', 'padTop', 'padBottom'];
+  var MAXPADS = 20, pads = [], padImgs = [null, null, null], curPad = 0, padsInit = false, padsReady = false;
+  var padImgPath = function (i) { return i === 0 ? 'Letterpad/letterhead.jpg' : 'Letterpad/letterhead-' + (i + 1) + '.jpg'; };
+  function emptyPad(i) { return { name: 'Letterpad ' + (i + 1), org: '', orgsub: '', lhmode: 'text', padTop: '40', padBottom: '25' }; }
+  function fixPads(arr) {
+    var out = [], n = Math.max(3, Math.min(arr ? arr.length : 0, MAXPADS));   // three to begin with; more can be added
+    for (var i = 0; i < n; i++) {
+      var p = Object.assign(emptyPad(i), (arr && arr[i]) || {}); delete p.img;
+      if (!p.name) p.name = 'Letterpad ' + (i + 1);
+      out.push(p);
+    }
+    return out;
+  }
+  function padOptions() {
+    var sel = $('padsel'); sel.innerHTML = '';
+    pads.forEach(function (p, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = p.name; sel.appendChild(o); });
+    sel.value = String(curPad);
+  }
+  function padFill() { PADKEYS.forEach(function (k) { $(k).value = pads[curPad][k]; }); lhImage = padImgs[curPad]; $('padname').value = pads[curPad].name; }
+  function padCapture() {
+    PADKEYS.forEach(function (k) { pads[curPad][k] = $(k).value; });
+    pads[curPad].name = $('padname').value.trim() || ('Letterpad ' + (curPad + 1));
+    Array.prototype.forEach.call($('padsel').options, function (o, i) { if (pads[i]) o.textContent = pads[i].name; });
+  }
+  function initPads() {   // build the three letterpads from what Drive holds; the folder can add to them (loadPad)
+    if (padsInit) return; padsInit = true;
+    var arr = settings.pads;
+    if (!arr) { arr = [{}]; PADKEYS.forEach(function (k) { if ($(k).value !== '') arr[0][k] = $(k).value; }); }   // your existing letterhead becomes Letterpad 1
+    pads = fixPads(arr); padImgs = pads.map(function () { return null; });
+    (settings.pads || []).forEach(function (p, i) { if (i < pads.length && p && p.img) padImgs[i] = p.img; });
+    if (curPad >= pads.length) curPad = 0;
+    if (settings.lh && !padImgs[0]) padImgs[0] = settings.lh;
+    if (!$('org').value && !$('orgsub').value) padFill(); else { lhImage = padImgs[curPad]; $('padname').value = pads[curPad].name; }
+    padOptions(); if (!store) padsReady = true;
+    render(); saveDraft();
+  }
+  async function loadPad() {   // letterpads and their pictures live in the folder when one is linked
+    if (!store || padLoaded) return;
+    var arr = null, t = await store.readText('Letterpad/letterpads.json');
+    try { arr = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!arr) { var o = await store.readText('Letterpad/letterpad.json'); try { arr = o ? [JSON.parse(o)] : null; } catch (e) {} }   // the single letterpad of the earlier version
+    if (arr) { var empty = !$('org').value && !$('orgsub').value; pads = fixPads(arr); if (empty) padFill(); }
+    padImgs = pads.map(function (_, i) { return padImgs[i] || null; }); if (curPad >= pads.length) curPad = 0;
+    for (var i = 0; i < pads.length; i++) { var img = await store.readImage(padImgPath(i)); if (img) padImgs[i] = img; }
+    lhImage = padImgs[curPad]; $('padname').value = pads[curPad].name; padOptions();
+    padLoaded = true; padsReady = true; render(); saveDraft();
+  }
+  function savePads() {
+    if (!padsReady) return;
+    clearTimeout(padTimer); padCapture();
+    if (store) {
+      var defs = JSON.stringify(pads);
+      lqueue(function () { return store.writeText('Letterpad/letterpads.json', defs); }).catch(function () {});
+    } else {
+      settings.pads = pads.map(function (p, i) { var o = Object.assign({}, p); if (padImgs[i] && padImgs[i].length < 200000) o.img = padImgs[i]; return o; });
+      delete settings.lh; saveSettings();
+    }
+  }
+  function padSaveSoon() { if (!padsReady) return; clearTimeout(padTimer); padTimer = setTimeout(savePads, 800); }
+  PADKEYS.concat(['padname']).forEach(function (k) { $(k).addEventListener('input', padSaveSoon); });
+  $('padadd').addEventListener('click', function () {
+    if (!padsReady) return;
+    if (pads.length >= MAXPADS) { setStatus('You can have up to ' + MAXPADS + ' letterpads.', 'err'); return; }
+    savePads();
+    pads.push(emptyPad(pads.length)); padImgs.push(null); curPad = pads.length - 1;
+    padOptions(); padFill(); changed(); savePads(); $('padname').focus(); $('padname').select();
+  });
+  $('padsel').addEventListener('change', function () {
+    if (padsReady) savePads();   // keep what you changed on the letterpad you are leaving
+    curPad = Number($('padsel').value) || 0; padFill(); changed();
+  });
+
+  function moveCount() {
+    var n = 0;
+    letters.forEach(function (r) { if (!r.private && !r.local && r.f && 'body' in r.f) n++; });
+    subs.forEach(function (v) { if (v.inDrive && v.body) n++; });
+    if (settings.lh || settings.pads) n++;
+    return n;
+  }
+  async function moveOld() {
+    if (!store) return 0;
+    var n = 0, L = [];
+    letters.forEach(function (r) { if (!r.private && !r.local && r.f && 'body' in r.f) L.push(r); });
+    for (var i = 0; i < L.length; i++) { if (await putLetter(L[i])) n++; }
+    var S = {}, any = false;
+    subs.forEach(function (v, id) { if (v.inDrive && v.body) { S[id] = { body: v.body, sal: v.sal || '' }; any = true; } });
+    if (any) {
+      await lqueue(async function () {
+        var st = JSON.parse((await store.readText('subject-texts.json')) || '{}');
+        Object.keys(S).forEach(function (k) { st[k] = S[k]; });
+        await store.writeText('subject-texts.json', JSON.stringify(st));
+      });
+      Object.keys(S).forEach(function (id) {
+        var v = subs.get(id); v.inDrive = false; n++;
+        dbDel('subjects', id); dbSet('subjects', id, { text: v.text, used: v.used, count: v.count });   // delete first: removes any older copy that still holds the text
+      });
+    }
+    if (settings.lh || settings.pads) {
+      padCapture();
+      await lqueue(function () { return store.writeText('Letterpad/letterpads.json', JSON.stringify(pads)); });
+      for (var pi = 0; pi < pads.length; pi++) { if (padImgs[pi]) { var data = padImgs[pi], at = pi; await lqueue(function () { return store.writeImage(padImgPath(at), data); }); } }
+      delete settings.lh; delete settings.pads; saveSettings(); padsReady = true; n++;
+    }
+    return n;
+  }
+  async function offerMove() {
+    var n = moveCount(); if (!store || !n) return;
+    if (await askInline('Move ' + n + ' older item' + (n === 1 ? '' : 's') + ' (letter text and letterhead) from Drive into ' + store.label + '? The text will be removed from Drive.', 'Move them', 'Not now')) {
+      var done = await moveOld(); setStatus('Moved ' + done + ' item' + (done === 1 ? '' : 's') + ' into ' + store.label + '.', 'ok');
+    }
+    renderStore();
+  }
+
+  function renderStore() {
+    if (!me) return;
+    var t, folder = !!(store && store.kind === 'folder');
+    if (folder) t = 'Linked to ' + store.label + '. Letter text, PDFs and your letterpad are saved there. Only the letter details go to Drive.';
+    else if (store) t = 'Using this browser only. Letter text and your letterpad stay in this browser, and PDFs are downloaded. Only the letter details go to Drive.';
+    else if (pendingHandle) t = 'The folder “' + pendingHandle.name + '” needs your permission again, because the browser was closed.';
+    else t = 'Nothing linked yet, so the letter text is saved in Drive. Link a folder (or this browser) to keep the text, PDFs and letterpad with you, and send only the letter details to Drive.';
+    if (!hasFS) t += ' Linking a folder needs Chrome or Edge on a computer.';
+    if (storeNote) t += ' ' + storeNote;
+    $('storetext').textContent = t;
+    $('stFolder').disabled = !hasFS; $('stFolder').textContent = (folder || pendingHandle) ? 'Change folder' : 'Link a folder';
+    $('stBrowser').hidden = !!store || !!pendingHandle;
+    $('stAllow').hidden = !pendingHandle || !!store;
+    $('stOff').hidden = !store && !pendingHandle;
+    var n = moveCount(); $('stMove').hidden = !store || !n;
+    $('stMove').textContent = 'Move ' + n + ' older item' + (n === 1 ? '' : 's') + ' from Drive into ' + (store ? store.label : 'storage');
+  }
+  async function attach(newStore) {
+    store = newStore; pendingHandle = null; storeNote = ''; padLoaded = false; localCache.clear();
+    await loadAll(true); await offerMove(); renderStore();
+  }
+  $('stFolder').addEventListener('click', async function () {
+    if (!me) return;
+    if (store && store.kind === 'folder' && !(await askInline('Switch to a different folder? Letters saved in the current folder will not show here unless you copy them across.', 'Switch', 'Keep current'))) return;
+    var h;
+    try { h = await window.showDirectoryPicker({ mode: 'readwrite', id: 'dlw-letters' }); }
+    catch (e) { if (!e || e.name !== 'AbortError') { storeNote = 'Could not open that folder: ' + ((e && e.message) || e); renderStore(); } return; }
+    var old = store, ns = folderStore(h);
+    try {
+      await kvSet('handle:' + me.code, h); lsSet('dlwStore:' + me.code, 'folder');
+      if (old && old.kind === 'browser') await copyStore(old, ns);
+    } catch (e) { storeNote = 'Could not finish linking: ' + ((e && e.message) || e); }
+    await attach(ns);
+  });
+  $('stBrowser').addEventListener('click', async function () {
+    if (!me) return;
+    lsSet('dlwStore:' + me.code, 'browser'); await attach(browserStore(me.code));
+  });
+  $('stAllow').addEventListener('click', async function () {
+    var h = pendingHandle; if (!h) return;
+    try {
+      if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') { await attach(folderStore(h)); return; }
+      storeNote = 'Permission was not given, so the folder is not in use.';
+    } catch (e) { storeNote = 'Could not get permission: ' + ((e && e.message) || e); }
+    renderStore();
+  });
+  $('stMove').addEventListener('click', async function () {
+    var b = $('stMove'); b.disabled = true;
+    try { var n = await moveOld(); setStatus('Moved ' + n + ' item' + (n === 1 ? '' : 's') + ' into ' + store.label + '.', 'ok'); } catch (e) { setStatus('Could not move: ' + ((e && e.message) || 'try again'), 'err'); }
+    b.disabled = false; renderStore();
+  });
+  $('stOff').addEventListener('click', async function () {
+    if (!(await askInline('Unlink? Letter text already saved stays where it is, but it will not show here until you link it again. New letters will be saved in Drive.', 'Unlink', 'Keep linked'))) return;
+    lsSet('dlwStore:' + me.code, ''); store = null; pendingHandle = null; storeNote = ''; padLoaded = false; localCache.clear();
+    await loadAll(true); renderStore();
+  });
 
   /* ---------- recipients and subjects ---------- */
   function saveRecipient() {
@@ -555,7 +933,7 @@ Your Name</textarea>
     if (!t || hasPlaceholder(t)) return;
     var id = hid('s', t.toLowerCase()), old = subs.get(id) || {}, hasBody = $('body').value.trim();
     var rec = { text: t, body: hasBody ? $('body').value : (old.body || ''), sal: hasBody ? $('sal').value : (old.sal || ''), used: Date.now(), count: (old.count || 0) + 1 };
-    subs.set(id, rec); dbSet('subjects', id, rec);
+    subs.set(id, rec); putSubject(id, rec);
   }
 
   function showSug(boxId, items, label, onPick, onRemove) {
@@ -586,7 +964,7 @@ Your Name</textarea>
     showSug('subsug', sorted(subs, $('subj').value.trim().toLowerCase()),
       function (r) { return r.text + (r.body ? '  —  ' + r.body.replace(/\s+/g, ' ').slice(0, 40) + '…' : ''); },
       function (r) { applySubject(r, false); },
-      function (id) { subs.delete(id); dbDel('subjects', id); refreshSubSug(); });
+      function (id) { subs.delete(id); dbDel('subjects', id); dropSubjectText(id); refreshSubSug(); });
   }
   async function applySubject(r, force) {
     $('subj').value = r.text;
@@ -615,6 +993,7 @@ Your Name</textarea>
   /* ---------- history ---------- */
   function curRecord() {
     var f = {}; FIELDS.forEach(function (k) { f[k] = $(k).value; });
+    f.pad = String(curPad);
     var id = f.ref.trim() ? f.ref.trim().replace(/[^\w-]+/g, '-') : 'letter-' + Date.now();
     var prev = letters.get(id);
     return { id: id, saved: new Date().toISOString(), f: f, createdBy: (prev && prev.createdBy) || (me ? me.name : '') };
@@ -622,7 +1001,9 @@ Your Name</textarea>
   async function saveToHistory() {
     saveRecipient(); saveSubject();
     if (!hasContent()) return;
-    var r = curRecord(); letters.set(r.id, r); renderHist(); await dbSet('letters', r.id, r); return r;
+    if (store && !(await ensureAccess())) { setStatus('Allow access to your folder to save the letter. Use “Allow folder access” under the letter history.', 'err'); return null; }
+    var r = curRecord(); letters.set(r.id, r); renderHist();
+    return (await putLetter(r)) ? r : null;
   }
   function renderHist() {
     var q = ($('histsearch').value || '').toLowerCase();
@@ -641,15 +1022,21 @@ Your Name</textarea>
       var hb = document.createElement('div'); hb.className = 'hb';
       var o = document.createElement('button'); o.textContent = 'Open'; o.addEventListener('click', function () { openRec(r); });
       var x = document.createElement('button'); x.className = 'alt'; x.textContent = 'Delete';
-      arm(x, 'Delete?', function () { letters.delete(r.id); renderHist(); dbDel('letters', r.id); });
-      if (r.private) { mk('h3', 'The text of this letter is private to ' + (r.createdBy || 'the person who wrote it') + '.'); } else { hb.appendChild(o); hb.appendChild(x); d.appendChild(hb); }
+      arm(x, 'Delete?', function () {
+        letters.delete(r.id); renderHist(); dbDel('letters', r.id);
+        if (store) lqueue(function () { return store.remove(lpath(r.id)); }).catch(function () {});
+      });
+      if (r.private) { mk('h3', 'The text of this letter is private to ' + (r.createdBy || 'the person who wrote it') + '.'); }
+      else if (r.nolocal) { mk('h3', store ? 'The text of this letter is not in the linked folder. It was saved on another computer or folder.' : 'The text of this letter is kept in a folder or browser that is not linked here.'); hb.appendChild(x); d.appendChild(hb); }
+      else { hb.appendChild(o); hb.appendChild(x); d.appendChild(hb); }
       box.appendChild(d);
     });
   }
   function openRec(r) {
-    if (r.private) return;
+    if (r.private || r.nolocal) return;
     if (hasContent()) saveToHistory();
     FIELDS.forEach(function (k) { if (r.f[k] !== undefined) $(k).value = r.f[k]; });
+    if (padsReady && r.f.pad !== undefined && pads[Number(r.f.pad)]) { curPad = Number(r.f.pad); lhImage = padImgs[curPad]; padOptions(); $('padname').value = pads[curPad].name; }
     $('tpl').value = ''; changed(); window.scrollTo(0, 0);
   }
   $('histbtn').addEventListener('click', function () { $('histbox').hidden = !$('histbox').hidden; renderHist(); });
@@ -669,9 +1056,9 @@ Your Name</textarea>
     fr.onload = async function () {
       try {
         var d = JSON.parse(fr.result), n = 0;
-        (d.letters || []).forEach(function (r) { if (r && r.id && r.f && (!letters.has(r.id) || letters.get(r.id).saved < r.saved)) { letters.set(r.id, r); dbSet('letters', r.id, r); n++; } });
+        (d.letters || []).forEach(function (r) { if (r && r.id && r.f && (!letters.has(r.id) || letters.get(r.id).saved < r.saved)) { letters.set(r.id, r); putLetter(r); n++; } });
         (d.recipients || []).forEach(function (r) { if (r && r.text) { var id = hid('r', r.text.toLowerCase()); recips.set(id, r); dbSet('recipients', id, r); } });
-        (d.subjects || []).forEach(function (r) { if (r && r.text) { var id = hid('s', r.text.toLowerCase()); subs.set(id, r); dbSet('subjects', id, r); } });
+        (d.subjects || []).forEach(function (r) { if (r && r.text) { var id = hid('s', r.text.toLowerCase()); subs.set(id, r); putSubject(id, r); } });
         (d.register || []).forEach(function (r) { if (r && r.id) { reg.set(r.id, r); dbSet('register', r.id, r); } });
         renderHist(); renderReg(); setStatus('Restored ' + n + ' letter(s).', 'ok');
       } catch (err) { setStatus('That file is not a valid backup.', 'err'); }
@@ -763,6 +1150,7 @@ Your Name</textarea>
   }
   async function savePdf() {
     if (typeof html2pdf === 'undefined') { setStatus('The PDF tool did not load. Check your connection and reload the page.', 'err'); return; }
+    if (store && !(await ensureAccess())) { setStatus('Allow access to your folder to save the PDF. Use “Allow folder access” under the letter history.', 'err'); return; }
     var btn = $('savepdf'); btn.disabled = true; btn.textContent = 'Preparing…'; setStatus('');
     var holder = document.createElement('div'); holder.style.cssText = 'position:fixed;left:-10000px;top:0;';
     var clone = $('paper').cloneNode(true);
@@ -773,15 +1161,33 @@ Your Name</textarea>
         margin: 0, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'] }
       }).from(clone).outputPdf('blob');
-      btn.textContent = 'Saving to Drive…';
-      var res = await api.savePdf(fileName(), await blobToBase64(blob));
+      var name = fileName(), note;
+      if (store && store.writePdf) {
+        btn.textContent = 'Saving to folder…';
+        await lqueue(function () { return store.writePdf('PDFs/' + name, blob); });
+        note = 'PDF ready, and a copy is saved in the “PDFs” folder inside ' + store.label + '.';
+      } else if (store) {
+        note = 'PDF ready. Download it below. The letter text is kept in this browser.';
+      } else {
+        btn.textContent = 'Saving to Drive…';
+        var res = await api.savePdf(name, await blobToBase64(blob)); name = res.name;
+        note = 'PDF ready, and a copy is kept in the Drive folder.';
+      }
       var saved = await saveToHistory();
       if (saved) logFromLetter(saved);
-      showLink('PDF ready, and a copy is kept in the Drive folder. It is in History and the Sent register, marked Prepared.', URL.createObjectURL(blob), 'Download PDF', res.name);
+      showLink(note + ' It is in History and the Sent register, marked Prepared.', URL.createObjectURL(blob), 'Download PDF', name);
     } catch (e) { setStatus('Could not save the PDF: ' + ((e && e.message) || 'try again'), 'err'); }
     holder.remove(); btn.disabled = false; btn.textContent = 'Save PDF';
   }
   $('savepdf').addEventListener('click', savePdf);
+  $('printbtn').addEventListener('click', function () {   // keep the details like Save PDF does, then open the print window
+    if (!hasContent()) { setStatus('Write something first, then print.', 'err'); return; }
+    setStatus('');
+    var saving = saveToHistory();   // runs in the background, so the print window opens straight away
+    saving.then(function (saved) { if (saved) logFromLetter(saved); }, function () {});
+    setStatus('Print window opened. Choose A4, margins None, and untick Headers and footers. The letter is saved in History and the Sent register, marked Prepared.', 'ok');
+    setTimeout(function () { window.print(); }, 150);
+  });
 
   /* ---------- sent-letters register ---------- */
   var reg = new Map(), editingId = null;
@@ -862,7 +1268,7 @@ Your Name</textarea>
     });
     rb.appendChild(sel);
     var eb = document.createElement('button'); eb.className = 'alt'; eb.textContent = 'Edit'; eb.addEventListener('click', function () { editEntry(r); }); rb.appendChild(eb);
-    if (r.letterId && letters.has(r.letterId) && !letters.get(r.letterId).private) {
+    if (r.letterId && letters.has(r.letterId) && !letters.get(r.letterId).private && !letters.get(r.letterId).nolocal) {
       var ob = document.createElement('button'); ob.className = 'alt'; ob.textContent = 'Open letter';
       ob.addEventListener('click', function () { showTab('write'); openRec(letters.get(r.letterId)); }); rb.appendChild(ob);
     }
@@ -951,7 +1357,9 @@ Your Name</textarea>
   });
   arm($('clear'), 'Clear all?', function () {
     FIELDS.forEach(function (f) { $(f).value = ''; });
-    $('sal').value = 'Dear Sir/Madam,'; $('date').value = today(); $('lhmode').value = 'text'; $('padTop').value = 40; $('padBottom').value = 25; changed();
+    $('sal').value = 'Dear Sir/Madam,'; $('date').value = today();
+    if (padsReady) padFill(); else { $('lhmode').value = 'text'; $('padTop').value = 40; $('padBottom').value = 25; }
+    changed();   // the letterpad you chose stays
   });
   window.addEventListener('resize', scalePaper);
 
@@ -987,13 +1395,13 @@ Your Name</textarea>
       info = await api.getAll();
       fillMap(letters, info.letters); fillMap(recips, info.recipients); fillMap(subs, info.subjects); fillMap(reg, info.register);
       settings = info.settings || {};
-      if (settings.lh) lhImage = settings.lh;
       me = info.me || null; gate(true);
+      try { await initStore(); await mergeLocal(); initPads(); await loadPad(); } catch (e) { storeNote = 'Problem reading your local storage: ' + ((e && e.message) || e); }
       $('who').textContent = me ? me.name : ''; $('connbtn').textContent = me ? 'Account' : 'Sign in'; $('syncchip').title = me ? 'Signed in as ' + me.name : 'Sync with Google Drive';
       var curRef = $('ref').value.trim();   // a ref made before we knew who you are is replaced by one in your own series
       if (!curRef || (me && me.code && /^REF\/\d{8}\/\d+$/.test(curRef) && !Array.from(letters.values()).some(function (l) { return l.f && l.f.ref === curRef; }))) $('ref').value = nextRef();
       if (me && /Your Name\s*$/.test($('sign').value)) $('sign').value = $('sign').value.replace(/Your Name\s*$/, me.name);
-      var ok = 'Saved in your Google Drive, in the folder “Daily Letter Writer”.';
+      var ok = store ? 'Letter details are saved in your Google Drive. The letter text is kept in ' + store.label + '.' : 'Saved in your Google Drive, in the folder “Daily Letter Writer”.';
       dbEl.className = 'hint ok'; dbEl.textContent = ok; $('regnote').className = 'hint ok'; $('regnote').textContent = ok;
       lastSync = new Date(); setSync('ok');
     } catch (e) {
@@ -1006,7 +1414,7 @@ Your Name</textarea>
     aiReady = !!(info && info.aiReady); sample = aiReady ? true : null;
     $('aibtn').disabled = !aiReady;
     if (!quiet) aiStatus(aiReady ? 'Ready. Claude writes the body; you check it before saving.' : 'To write with Claude, put your key in ANTHROPIC_API_KEY at the top of Code.gs and deploy a new version.');
-    render(); renderHist(); renderReg(); saveDraft();
+    render(); renderHist(); renderReg(); saveDraft(); renderStore();
     return err;
   }
   /* ---------- sign in, sign up, forgot and reset password, account ---------- */
@@ -1041,7 +1449,7 @@ Your Name</textarea>
     if (mode === 'url') { editUrl = true; mode = 'signin'; $('cUrl').value = (conn() || {}).url || ''; } renderAuth();
   });
   function notSignedIn() {
-    me = null; $('who').textContent = ''; $('connbtn').textContent = 'Sign in'; $('syncchip').title = 'Sign in to sync';
+    me = null; store = null; storeFor = null; pendingHandle = null; $('who').textContent = ''; $('connbtn').textContent = 'Sign in'; $('syncchip').title = 'Sign in to sync';
     setSync('off'); $('synctext').textContent = 'Signed out. Tap to sign in';
     aiStatus('Sign in first.'); $('aibtn').disabled = true;
     gate(false); mode = 'signin'; showConn(true);
@@ -1101,7 +1509,7 @@ Your Name</textarea>
     if (failedOps.length) { var ops = failedOps; failedOps = []; ops.forEach(function (f) { dbWrite(f); }); return; }
     loadAll();
   });
-  function canRefresh() { return (conn() || {}).token && !pending && !failedOps.length && !$('aiprompt').disabled && document.visibilityState === 'visible'; }
+  function canRefresh() { return (conn() || {}).token && !opBuf.length && !pending && !failedOps.length && !$('aiprompt').disabled && document.visibilityState === 'visible'; }
   setInterval(function () { if (canRefresh()) loadAll(true); }, 60000);
   document.addEventListener('visibilitychange', function () {
     if (canRefresh() && (!lastSync || Date.now() - lastSync.getTime() > 20000)) loadAll(true);

@@ -91,6 +91,17 @@
   .notice { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; padding:8px 10px; border:1px solid var(--accent); border-radius:6px; background:var(--field); }
   .notice span { flex:1 1 200px; }
   .notice button { padding:5px 10px; font-size:13px; }
+  .modal { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.5); display:flex; align-items:flex-start; justify-content:center; padding:18px 12px; overflow:auto; }
+  .modal .box { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:12px; width:100%; max-width:660px; padding:16px; box-shadow:var(--shadow); }
+  .modal h2 { margin:0 0 2px; font-size:18px; }
+  .modal fieldset { border:0; border-top:1px solid var(--line); margin:14px 0 0; padding:6px 0 0; min-width:0; }
+  .modal legend { padding:0 8px 0 0; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .mgrid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .mgrid .wide { grid-column:1 / -1; }
+  .chk { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:13px; }
+  .chk input { width:auto; margin:0; }
+  @media (max-width:520px) { .mgrid { grid-template-columns:1fr; } }
+  @media print { .modal { display:none !important; } }
 
   #histlist { max-height:340px; overflow:auto; margin-top:8px; }
   .hitem { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; background:var(--field); }
@@ -106,23 +117,23 @@
                repeating-linear-gradient(0deg, rgba(120,85,40,.06) 0 2px, transparent 2px 5px), var(--desk);
   }
   /* The letter is a sheet of white paper in both themes. */
-  #paper {
+  :is(#paper, .paperclone) {
     background:#ffffff; color:#000000; width:210mm; min-height:297mm; margin:0 auto; padding:22mm 20mm;
     box-shadow:0 2px 10px rgba(0,0,0,.25); font-family:var(--font-doc); font-size:12pt; line-height:1.55;
   }
-  #paper .lh { text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:18px; }
-  #paper .lh .org { font-size:18pt; font-weight:700; letter-spacing:.03em; }
-  #paper .lh .sub { font-size:10pt; white-space:pre-line; }
-  #paper .meta { display:flex; justify-content:space-between; margin-bottom:16px; }
-  #paper .to { white-space:pre-line; margin-bottom:16px; }
-  #paper .subj { font-weight:700; text-decoration:underline; margin:14px 0; }
-  #paper .txt { white-space:pre-wrap; text-align:justify; }
-  #paper .sign { margin-top:40px; white-space:pre-line; }
+  :is(#paper, .paperclone) .lh { text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:18px; }
+  :is(#paper, .paperclone) .lh .org { font-size:18pt; font-weight:700; letter-spacing:.03em; }
+  :is(#paper, .paperclone) .lh .sub { font-size:10pt; white-space:pre-line; }
+  :is(#paper, .paperclone) .meta { display:flex; justify-content:space-between; margin-bottom:16px; }
+  :is(#paper, .paperclone) .to { white-space:pre-line; margin-bottom:16px; }
+  :is(#paper, .paperclone) .subj { font-weight:700; text-decoration:underline; margin:14px 0; }
+  :is(#paper, .paperclone) .txt { white-space:pre-wrap; text-align:justify; }
+  :is(#paper, .paperclone) .sign { margin-top:40px; white-space:pre-line; }
 
   @page { size:A4; margin:0; }
   @media print {
     html, body { background:#fff !important; }
-    body::before, header.top, .tabs, #connwrap, #regview, .panel.form, .notice { display:none !important; }
+    body::before, header.top, .tabs, #connwrap, #regview, .panel.form, .notice, #fitnote { display:none !important; }
     .page, .wrap { display:block !important; padding:0 !important; margin:0 !important; max-width:none !important; }
     .gutter { padding-left:0 !important; padding-right:0 !important; }
     .preview-wrap { display:block !important; overflow:visible !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
@@ -177,7 +188,46 @@
     <button class="tab" id="connbtn">Sign in</button>
   </div>
 
-  <div class="gutter" id="connwrap" hidden>
+  <div class="modal" id="dimmodal" role="dialog" aria-modal="true" aria-labelledby="dimtitle" hidden>
+  <form class="box" id="dimform" novalidate>
+    <h2 id="dimtitle">Dimissorial letter: details</h2>
+    <div class="hint" style="margin-top:0">Fill only these details. The rest of the letter is already set. Anything left empty stays in [brackets] for you to type later.</div>
+    <fieldset><legend>Letter</legend><div class="mgrid">
+        <div class=""><label for="d_ref">Ref. No.</label><input id="d_ref" data-k="ref" type="text" placeholder="STP/Prot. No. 185/26" autocomplete="off"></div>
+        <div class=""><label for="d_date">Date of letter</label><input id="d_date" data-k="date" type="date" placeholder="" autocomplete="off"></div>
+    </div></fieldset>
+    <fieldset><legend>Addressed to (the Bishop)</legend><div class="mgrid">
+        <div class="wide"><label for="d_bishop">Bishop’s name</label><input id="d_bishop" data-k="bishop" type="text" placeholder="Most Rev. Kishor Kumar Kujur, DD" autocomplete="off"></div>
+        <div class=""><label for="d_dio">Diocese</label><input id="d_dio" data-k="dio" type="text" placeholder="Rourkela" autocomplete="off"></div>
+        <div class=""><label for="d_addr1">Address line</label><input id="d_addr1" data-k="addr1" type="text" placeholder="Bishop’s House, Hamirpur Road" autocomplete="off"></div>
+        <div class="wide"><label for="d_addr2">District, State, PIN</label><input id="d_addr2" data-k="addr2" type="text" placeholder="Dt. Sundargarh, ODISHA 769003" autocomplete="off"></div>
+    </div></fieldset>
+    <fieldset><legend>Candidate</legend><div class="mgrid">
+        <div class=""><label for="d_title">Title</label><input id="d_title" data-k="title" type="text" placeholder="DEACON" autocomplete="off"></div>
+        <div class=""><label for="d_name">Name</label><input id="d_name" data-k="name" type="text" placeholder="RAMESH JOHN" autocomplete="off"></div>
+        <div class=""><label for="d_suffix">After the name (congregation)</label><input id="d_suffix" data-k="suffix" type="text" placeholder="TOR" autocomplete="off"></div>
+        <div></div>
+        <div class=""><label for="d_father">Father’s name</label><input id="d_father" data-k="father" type="text" placeholder="GABRIEL TOPPO" autocomplete="off"></div>
+        <div class=""><label for="d_mother">Mother’s name</label><input id="d_mother" data-k="mother" type="text" placeholder="KATRINA SOREN" autocomplete="off"></div>
+        <div><label class="chk"><input type="checkbox" data-k="fLate"> Father is late</label></div>
+        <div><label class="chk"><input type="checkbox" data-k="mLate"> Mother is late</label></div>
+        <div class=""><label for="d_church">Parish / church</label><input id="d_church" data-k="church" type="text" placeholder="Krus Vijay Catholic Church" autocomplete="off"></div>
+        <div class=""><label for="d_place">Place of the parish</label><input id="d_place" data-k="place" type="text" placeholder="Bihabandh" autocomplete="off"></div>
+        <div class=""><label for="d_college">College of theology</label><input id="d_college" data-k="college" type="text" placeholder="St. Albert’s College" autocomplete="off"></div>
+        <div class=""><label for="d_collegePlace">Place of the college</label><input id="d_collegePlace" data-k="collegePlace" type="text" placeholder="Patna" autocomplete="off"></div>
+    </div></fieldset>
+    <fieldset><legend>Signed by the Provincial</legend><div class="mgrid">
+        <div class=""><label for="d_provTitle">Title</label><input id="d_provTitle" data-k="provTitle" type="text" placeholder="Fr." autocomplete="off"></div>
+        <div class=""><label for="d_prov">Name</label><input id="d_prov" data-k="prov" type="text" placeholder="Joachim" autocomplete="off"></div>
+        <div class=""><label for="d_provSuffix">After the name (congregation)</label><input id="d_provSuffix" data-k="provSuffix" type="text" placeholder="TOR" autocomplete="off"></div>
+        <div class=""><label for="d_at">Given at (place)</label><input id="d_at" data-k="at" type="text" placeholder="Bhagalpur" autocomplete="off"></div>
+        <div class="wide"><label for="d_date2">Date of signing (same as the letter unless you change it)</label><input id="d_date2" data-k="date2" type="date" placeholder="" autocomplete="off"></div>
+    </div></fieldset>
+    <div class="btns"><button type="submit" id="dimgo">Fill the letter</button><button type="button" class="alt" id="dimskip">Skip for now</button></div>
+  </form>
+</div>
+
+<div class="gutter" id="connwrap" hidden>
     <div class="panel conn">
       <form id="authform" autocomplete="on" novalidate>
         <label id="authTitle" style="margin-top:0">Sign in</label>
@@ -207,7 +257,11 @@
         <option value="passport">Passport letter</option>
         <option value="dto">DTO letter</option>
         <option value="notice">Notice / Circular</option>
+        <option value="dimissorial">Dimissorial letter</option>
+        <option value="banns">Banns letter</option>
       </select>
+      <button class="alt" id="dimedit" type="button" hidden style="margin-top:8px">Edit dimissorial details</button>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="onepage" checked> Keep the letter on one A4 page (the text shrinks a little if needed)</label>
 
       <label for="padsel">Letterpad</label>
       <select id="padsel"></select>
@@ -269,7 +323,11 @@
         <div class="hint" id="aistatus" role="status">Connecting to Claude…</div>
       </div>
 
-      <label for="body">Body</label>
+      <div class="row" style="align-items:flex-end;margin-top:14px">
+        <label for="body" style="margin:0;flex:1">Body</label>
+        <button class="alt" id="boldbtn" type="button" title="Bold (Ctrl+B)" style="flex:none;padding:4px 14px;font-weight:700">B</button>
+      </div>
+      <div class="hint" style="margin-top:4px">To make words bold, select them in the To, Dear, Body or signature box and press <b>B</b> (or Ctrl+B). They show as **words** here and in bold on the letter.</div>
       <textarea id="body" placeholder="Write your letter here, or let Claude write it above."></textarea>
       <div class="notice" id="notice" hidden>
         <span id="noticeMsg"></span>
@@ -326,6 +384,7 @@ Your Name</textarea>
         <div class="txt" id="p-body"></div>
         <div class="sign" id="p-sign"></div>
       </div>
+      <div class="hint" id="fitnote" style="text-align:center"></div>
     </div>
   </div>
 
@@ -397,7 +456,13 @@ Your Name</textarea>
       subj:'Request regarding passport – [Application / File No. ______]', sal:'Respected Sir/Madam,',
       body:'I, [full name], son/daughter/wife of [name], residing at [full address with PIN code], hereby submit this application regarding my passport.\n\nDetails:\nPassport No. (if existing): [number]\nFile / Application Reference No.: [number]\nDate of Birth: [DD/MM/YYYY]\n\nRequest: [state the request, e.g. re-issue of passport / change of address / correction of name or date of birth / reporting a lost or damaged passport / police verification follow-up / urgent (Tatkal) processing].\n\n[Add reason and any further details here.]\n\nI have enclosed the necessary supporting documents. I request you to kindly process my request at the earliest.\n\nEnclosures: [list documents, e.g. address proof, ID proof, photographs, old passport copy]' },
     notice: { subj:'Notice', sal:'To all concerned,',
-      body:'This is to inform everyone that [announcement].\n\nAll are requested to take note and act accordingly.' }
+      body:'This is to inform everyone that [announcement].\n\nAll are requested to take note and act accordingly.' },
+    dimissorial: { to:'The Most Rev. [Name], [Bishop of ______ / Ordaining Prelate]\n[Address]',
+      subj:'Dimissorial Letter for [Name of candidate] – [Diaconate / Priesthood]', sal:'Most Reverend Excellency,',
+      body:'I, [Name], [Bishop of ______ / Major Superior of ______], hereby grant dimissorial letters for the sacred order of [Diaconate / Priesthood] to [Full name of candidate], son of [father’s name] and [mother’s name], born on [DD/MM/YYYY] at [place], baptised on [DD/MM/YYYY] at [parish], a [seminarian / professed member] of [diocese / congregation], that he may be ordained by Your Excellency on [date] at [place].\n\nI testify that the candidate has completed the studies and the formation required by the Church, that the necessary enquiries and testimonials have been obtained, and that no irregularity or impediment is known to me. The documents required by Canon Law are enclosed.\n\nEnclosures: [Baptism, Confirmation and testimonial letters; certificate of studies; declaration of freedom and intention; other documents]\n\nI commend the candidate to your kindness and ask your blessing on him and on this ordination.\n\nYours devotedly in Christ,' },
+    banns: { to:'The Parish Priest\n[Name of Parish]\n[Place]',
+      subj:'Banns of Marriage – [Name of groom] and [Name of bride]', sal:'Reverend Father,',
+      body:'Marriage is intended between [Full name of groom], son of [father’s name] and [mother’s name], of [parish / place], and [Full name of bride], daughter of [father’s name] and [mother’s name], of [parish / place]. The marriage is to be solemnised on [DD/MM/YYYY] at [church / place].\n\nI kindly request you to announce the banns in your parish on three successive Sundays or days of obligation, namely [date 1], [date 2] and [date 3], and to send me the certificate of publication (banns certificate) afterwards.\n\nAnnouncement: “Marriage is intended between [groom] of [parish] and [bride] of [parish]. This is the [first / second / third] announcement. If anyone knows of any impediment to this marriage, he or she is bound to inform the parish priest.”\n\nThanking you for your kind help,' }
   };
 
   /* ---------- small helpers ---------- */
@@ -448,14 +513,17 @@ Your Name</textarea>
   function render() {
     $('p-org').textContent = $('org').value;
     $('p-orgsub').textContent = $('orgsub').value;
-    $('p-ref').textContent = $('ref').value ? 'Ref: ' + $('ref').value : '';
-    $('p-date').textContent = fmtDate($('date').value);
-    $('p-to').textContent = $('to').value;
-    $('p-sal').textContent = $('sal').value;
-    $('p-subj').textContent = $('subj').value ? 'Subject: ' + $('subj').value : '';
-    $('p-body').textContent = $('body').value;
-    $('p-sign').textContent = $('sign').value;
+    $('p-ref').textContent = $('ref').value ? (/^ref\.?\s*no/i.test($('ref').value) ? $('ref').value : 'Ref: ' + $('ref').value) : '';
+    $('p-date').textContent = ordinalDate($('date').value);   // 20th November, 2026
+    rich($('p-to'), $('to').value);
+    rich($('p-sal'), $('sal').value);
+    var heading = $('subj').value && !/[a-z]/.test($('subj').value);   // a heading in capitals goes above “Dear …”
+    $('p-sal').parentNode.insertBefore($('p-subj'), heading ? $('p-sal') : $('p-sal').nextSibling);
+    $('p-subj').textContent = $('subj').value ? (/[a-z]/.test($('subj').value) ? 'Subject: ' + $('subj').value : $('subj').value) : '';   // a heading in capitals stands alone
+    rich($('p-body'), $('body').value);
+    rich($('p-sign'), $('sign').value);
     applyLH();
+    fitPaper();
     scalePaper();
   }
 
@@ -479,6 +547,46 @@ Your Name</textarea>
     $('lhstatus').textContent = lhImage ? 'Letterhead image loaded' + (store ? ' (kept in ' + store.label + ')' : '') : 'No image uploaded yet';
   }
 
+  function plain(t) { return String(t || '').replace(/\*\*/g, ''); }
+  function rich(el, text) {   // **words** become bold; everything else stays plain text
+    el.textContent = '';
+    String(text || '').split(/(\*\*[\s\S]+?\*\*)/).forEach(function (part) {
+      if (part.length > 4 && part.slice(0, 2) === '**' && part.slice(-2) === '**') { var b = document.createElement('strong'); b.textContent = part.slice(2, -2); el.appendChild(b); }
+      else if (part) el.appendChild(document.createTextNode(part));
+    });
+  }
+  var boldIds = ['to', 'sal', 'body', 'sign'], boldField = null;
+  boldIds.forEach(function (id) { $(id).addEventListener('focus', function () { boldField = $(id); }); });
+  function toggleBold() {
+    var el = boldField || $('body'), a = el.selectionStart, b = el.selectionEnd, v = el.value;
+    if (a === b) { el.focus(); setStatus('Select the words you want in bold first, then press B.', 'err'); return; }
+    var sel = v.slice(a, b), na, nb;
+    if (sel.length > 4 && sel.slice(0, 2) === '**' && sel.slice(-2) === '**') { v = v.slice(0, a) + sel.slice(2, -2) + v.slice(b); na = a; nb = b - 4; }
+    else if (v.slice(a - 2, a) === '**' && v.slice(b, b + 2) === '**') { v = v.slice(0, a - 2) + sel + v.slice(b + 2); na = a - 2; nb = b - 2; }
+    else { v = v.slice(0, a) + '**' + sel + '**' + v.slice(b); na = a; nb = b + 4; }
+    el.value = v; el.focus(); el.setSelectionRange(na, nb);
+    el.dispatchEvent(new Event('input', { bubbles: true })); setStatus('');
+  }
+  $('boldbtn').addEventListener('mousedown', function (ev) { ev.preventDefault(); });   // keep the selection in the box
+  $('boldbtn').addEventListener('click', toggleBold);
+  boldIds.forEach(function (id) { $(id).addEventListener('keydown', function (ev) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'b') { ev.preventDefault(); boldField = $(id); toggleBold(); } }); });
+
+  function fitPaper() {   // shrink the text a little until the whole letter fits one A4 page
+    var p = $('paper'), note = $('fitnote'), A4 = 296 * 96 / 25.4;
+    p.style.zoom = ''; p.style.fontSize = ''; p.style.lineHeight = ''; note.textContent = '';
+    if (!$('onepage').checked) return;
+    var keep = p.style.minHeight; p.style.minHeight = '0';
+    var done = p.offsetHeight <= A4;
+    for (var fs = 11.5, k = 0; !done && fs >= 9; fs -= 0.5, k++) {
+      p.style.fontSize = fs + 'pt'; p.style.lineHeight = String(Math.max(1.22, 1.5 - 0.03 * k));
+      if (p.offsetHeight <= A4) { done = true; note.textContent = 'Fitted to one A4 page (text size ' + fs + ' pt).'; }
+    }
+    p.style.minHeight = keep;
+    if (!done) note.textContent = 'This letter is too long for one page, even at the smallest size, so it will run to a second page.';
+  }
+  $('onepage').checked = lsGet('dlwOnePage') !== '0';
+  $('onepage').addEventListener('change', function () { lsSet('dlwOnePage', $('onepage').checked ? '1' : '0'); render(); });
+
   function scalePaper() {
     var w = $('preview').clientWidth - 22, s = Math.min(1, w / 793.7);
     $('paper').style.zoom = s < 1 ? String(s) : '';
@@ -486,7 +594,7 @@ Your Name</textarea>
 
   function saveDraft() { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); o.pad = curPad; lsSet(DKEY, JSON.stringify(o)); }
   function loadDraft() { try { var o = JSON.parse(lsGet(DKEY) || 'null'); if (o) { FIELDS.forEach(function (f) { if (o[f] !== undefined) $(f).value = o[f]; }); if (o.pad !== undefined) curPad = Math.max(0, Number(o.pad) || 0); } } catch (e) {} }
-  function changed() { render(); saveDraft(); }
+  function changed() { render(); saveDraft(); $('dimedit').hidden = $('tpl').value !== 'dimissorial'; }
 
   /* ---------- letterhead image ---------- */
   $('lhfile').addEventListener('change', function (e) {
@@ -700,7 +808,7 @@ Your Name</textarea>
   var lpath = function (id) { return 'Letters/' + id + '.json'; };
   function details(r) {   // the only parts of a letter that go to Drive when a folder or browser is linked
     var f = r.f || {};
-    return { id: r.id, saved: r.saved, createdBy: r.createdBy || '', local: true, f: { org: f.org || '', date: f.date || '', ref: f.ref || '', to: f.to || '', subj: f.subj || '' } };
+    return { id: r.id, saved: r.saved, createdBy: r.createdBy || '', local: true, f: { org: f.org || '', date: f.date || '', ref: f.ref || '', to: plain(f.to), subj: plain(f.subj) } };
   }
   function driveLetter(r) { if (store) return details(r); var o = Object.assign({}, r); delete o.nolocal; delete o.local; return o; }
   async function putLetter(r) {
@@ -1017,7 +1125,7 @@ Your Name</textarea>
       function mk(cls, txt) { var x = document.createElement('div'); x.className = cls; x.textContent = txt; d.appendChild(x); }
       mk('h1', (r.f.ref || 'No ref') + '  ·  ' + fmtDate(r.f.date));
       mk('h2', r.f.subj || '(no subject)');
-      mk('h3', 'To: ' + ((r.f.to || '').split('\n')[0] || '—'));
+      mk('h3', 'To: ' + (plain(r.f.to).split('\n')[0] || '—'));
       if (r.createdBy) mk('h3', 'By ' + r.createdBy);
       var hb = document.createElement('div'); hb.className = 'hb';
       var o = document.createElement('button'); o.textContent = 'Open'; o.addEventListener('click', function () { openRec(r); });
@@ -1154,7 +1262,7 @@ Your Name</textarea>
     var btn = $('savepdf'); btn.disabled = true; btn.textContent = 'Preparing…'; setStatus('');
     var holder = document.createElement('div'); holder.style.cssText = 'position:fixed;left:-10000px;top:0;';
     var clone = $('paper').cloneNode(true);
-    clone.removeAttribute('id'); clone.style.zoom = '1'; clone.style.boxShadow = 'none'; clone.style.margin = '0'; clone.style.minHeight = '296mm';
+    clone.removeAttribute('id'); clone.className = 'paperclone'; clone.style.zoom = '1'; clone.style.boxShadow = 'none'; clone.style.margin = '0'; clone.style.minHeight = '296mm';
     holder.appendChild(clone); document.body.appendChild(holder);
     try {
       var blob = await html2pdf().set({
@@ -1209,7 +1317,7 @@ Your Name</textarea>
   function overdueRec(r, t) { return (r.status === 'Sent' || r.status === 'Delivered') && !!r.follow && r.follow < t; }
 
   function logFromLetter(r) {   // every letter saved as a PDF here is entered in the register
-    var id = 'l-' + r.id, old = reg.get(id), to = (r.f.to || '').trim().replace(/\s*\n+\s*/g, ', ');
+    var id = 'l-' + r.id, old = reg.get(id), to = plain(r.f.to).trim().replace(/\s*\n+\s*/g, ', ');
     if (old && old.ref === (r.f.ref || '') && old.to === to && old.subj === (r.f.subj || '')) return;
     var now = nowIso();
     var rec = Object.assign({ id: id, date: r.f.date || today(), mode: '', track: '', status: 'Prepared', follow: '', notes: '', source: 'here', created: now, createdBy: me ? me.name : '' },
@@ -1345,7 +1453,100 @@ Your Name</textarea>
 
   /* ---------- buttons and fields ---------- */
   FIELDS.forEach(function (f) { $(f).addEventListener('input', changed); });
+
+  /* ---------- Dimissorial letter: a window for the details that change each time ---------- */
+  var dimVals = {};
+  var DIM_KEEP = ['bishop', 'dio', 'addr1', 'addr2', 'title', 'suffix', 'college', 'collegePlace', 'provTitle', 'prov', 'provSuffix', 'at'];   // remembered for the next letter
+  function dimStoreKey() { return 'dlwDim:' + (me ? me.code : ''); }
+  function dimFields() { return Array.prototype.slice.call($('dimmodal').querySelectorAll('[data-k]')); }
+  function ordinalDate(v) {
+    if (!v) return '';
+    var a = v.split('-'), d = Number(a[2]), t = d % 100, suf = (t >= 11 && t <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[d % 10] || 'th');
+    return d + suf + ' ' + new Date(a[0], a[1] - 1, a[2]).toLocaleDateString('en-GB', { month: 'long' }) + ', ' + a[0];
+  }
+  function applyDim(v) {
+    function g(k, label) { var x = String(v[k] || '').trim(); return x || '[' + label + ']'; }
+    function up(k, label) { var x = String(v[k] || '').trim().toUpperCase(); return x || '[' + label + ']'; }
+    var suf = String(v.suffix || '').trim().toUpperCase();
+    var cand = up('title', 'TITLE') + ' ' + up('name', 'CANDIDATE NAME') + (suf ? ', ' + suf : '');
+    var fa = String(v.father || '').trim().toUpperCase(), mo = String(v.mother || '').trim().toUpperCase();
+    var father = (v.fLate ? 'late ' : '') + 'Mr. ' + (fa || '[FATHER’S NAME]'), mother = (v.mLate ? 'late ' : '') + 'Mrs. ' + (mo || '[MOTHER’S NAME]');
+    var dio = g('dio', 'Diocese'), bishop = g('bishop', 'Bishop’s name');
+    var a1 = String(v.addr1 || '').trim(); a1 = a1 ? (/,$/.test(a1) ? a1 : a1 + ',') : '[Bishop’s House, street]';
+    var d1 = ordinalDate(v.date) || '[Date]', d2 = ordinalDate(v.date2 || v.date) || '[Date]';
+    var psuf = String(v.provSuffix || '').trim().toUpperCase();
+    var body = 'Respectful Greetings!! By virtue of this letter, **' + cand + '**, son of ' + father + ' and ' + mother + ' belonging to ' + g('church', 'Parish / church') + ', ' + g('place', 'Place') + ', of the Catholic Diocese of ' + dio + ', a Solemnly Professed member of the **THIRD ORDER REGULAR OF ST. FRANCIS,** of the Province of St. Thomas, Bhagalpur, is hereby granted permission to receive the Order of PRIESTHOOD from ' + bishop + ', Bishop of ' + dio + ' or from any other Bishop of Latin Rite who is in communion with the Holy See, whom the Ordinary of ' + dio + ' or his delegate legitimately invites for the Order of Priesthood, for the THIRD ORDER REGULAR OF ST. FRANCIS.\n\n'
+      + 'I have granted this permission to receive the Order of Priesthood to **' + cand + '**, after I was assured that:\n'
+      + 'His services in the Order and in the Church will be truly useful;\n'
+      + 'His age is proper to receive the Order of Priesthood;\n'
+      + 'The Rector of St. Albert’s College, Ranchi, where he did his studies sent me his testimonial letters;\n'
+      + 'The Rector of ' + g('college', 'College of theology') + ', ' + g('collegePlace', 'Place') + ' testified that he has satisfactorily completed the course and examination of Theological studies required by the Church Law;\n'
+      + 'He has observed the prescribed interval between Orders;\n'
+      + 'He has delivered the certificates of Baptism and Confirmation;\n'
+      + 'He has made the profession of Faith;\n'
+      + 'He has made the Spiritual exercises prescribed by the Law;\n'
+      + 'He has not contacted any impediment, irregularity or censure and his moral character corresponds to the Order he is about to receive.';
+    var rf = String(v.ref || '').trim(); if (rf) $('ref').value = /^ref\.?\s*no/i.test(rf) ? rf : 'Ref. No. ' + rf;
+    if (v.date) $('date').value = v.date;
+    $('to').value = [bishop, 'Bishop of ' + dio + ',', a1, g('addr2', 'District, State, PIN')].join('\n');
+    $('subj').value = 'DIMISSORIAL LETTER FOR THE RECEPTION OF THE ORDER OF PRIESTHOOD';
+    $('sal').value = 'Your Excellency,';
+    $('body').value = body;
+    $('sign').value = 'Devotedly yours,\n\n\n\n(Very Rev.) ' + g('provTitle', 'Fr.') + ' ' + g('prov', 'Provincial’s name') + (psuf ? ', ' + psuf : '') + '\nMinister Provincial\n\nGiven at ' + g('at', 'Place') + '\nDate: ' + d2;
+    $('tpl').value = 'dimissorial'; changed();
+  }
+  function readDim() {
+    var v = {};
+    dimFields().forEach(function (f) { v[f.getAttribute('data-k')] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
+    return v;
+  }
+  function closeDim() { $('dimmodal').hidden = true; }
+  function nextDimRef() {   // the next number in the series, such as STP/Prot. No. 186/26 after 185/26
+    var yy = String(Number((($('date').value || today()).slice(0, 4))) % 100).padStart(2, '0'), best = null;
+    function look(ref, subj) {
+      if (!/dimissorial/i.test(subj || '')) return;
+      var m = String(ref || '').trim().replace(/^ref\.?\s*no\.?\s*/i, '').match(/^(.*?)(\d+)\s*\/\s*(\d{2})$/);
+      if (!m) return;
+      var c = { prefix: m[1], n: Number(m[2]), yy: m[3] };
+      if (!best || c.yy > best.yy || (c.yy === best.yy && c.n > best.n)) best = c;
+    }
+    letters.forEach(function (r) { if (r.f) look(r.f.ref, r.f.subj); });   // the other person's letters count too: the numbers are one series
+    reg.forEach(function (r) { look(r.ref, r.subj); });
+    return best ? best.prefix + (best.yy === yy ? best.n + 1 : 1) + '/' + yy : '';
+  }
+  function openDim(fresh) {
+    var kept = {}; try { kept = JSON.parse(lsGet(dimStoreKey()) || '{}'); } catch (e) {}
+    var vals = fresh ? kept : Object.assign({}, kept, dimVals);   // new letter: only the standing details are filled in
+    dimFields().forEach(function (f) {
+      var k = f.getAttribute('data-k');
+      if (f.type === 'checkbox') f.checked = !!vals[k]; else f.value = vals[k] || '';
+    });
+    if (!$('d_date').value) $('d_date').value = $('date').value || today();
+    if (fresh && !$('d_ref').value) $('d_ref').value = nextDimRef();
+    $('d_date2').value = vals.date2 || $('d_date').value; dim2Own = !!vals.date2 && vals.date2 !== $('d_date').value;
+    $('dimmodal').hidden = false;
+    var first = dimFields().filter(function (f) { return f.type !== 'checkbox' && !f.value; })[0] || $('d_ref');
+    setTimeout(function () { first.focus(); }, 30);
+  }
+  var dim2Own = false;
+  $('d_date').addEventListener('input', function () { if (!dim2Own) $('d_date2').value = $('d_date').value; });
+  $('d_date2').addEventListener('input', function () { dim2Own = $('d_date2').value !== $('d_date').value; });
+  $('dimform').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    dimVals = readDim();
+    var keep = {}; DIM_KEEP.forEach(function (k) { keep[k] = dimVals[k]; }); lsSet(dimStoreKey(), JSON.stringify(keep));
+    applyDim(dimVals); closeDim(); setStatus('Dimissorial letter filled in. Use “Edit dimissorial details” to change them.', 'ok');
+  });
+  $('dimskip').addEventListener('click', function () { dimVals = readDim(); applyDim(dimVals); closeDim(); });
+  $('dimedit').addEventListener('click', function () { openDim(false); });
+  $('dimform').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT' || ev.target.type === 'checkbox') return;
+    var f = dimFields().filter(function (i) { return i.type !== 'checkbox'; }), k = f.indexOf(ev.target);
+    if (k > -1 && k < f.length - 1) { ev.preventDefault(); f[k + 1].focus(); }   // last field: Enter fills the letter
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('dimmodal').hidden) { dimVals = readDim(); applyDim(dimVals); closeDim(); } });
   $('tpl').addEventListener('change', function (e) {
+    if (e.target.value === 'dimissorial') { openDim(true); return; }   // a window opens for the details that change each time
     var t = templates[e.target.value]; if (!t) return;
     if (t.to && !$('to').value.trim()) $('to').value = t.to;
     $('subj').value = t.subj; $('sal').value = t.sal; $('body').value = t.body; changed();

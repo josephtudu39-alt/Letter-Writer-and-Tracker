@@ -133,7 +133,7 @@
   @page { size:A4; margin:0; }
   @media print {
     html, body { background:#fff !important; }
-    body::before, header.top, .tabs, #connwrap, #regview, .panel.form, .notice, #fitnote { display:none !important; }
+    body::before, header.top, .tabs, #connwrap, #regview, #lblview, .panel.form, .notice, #fitnote { display:none !important; }
     .page, .wrap { display:block !important; padding:0 !important; margin:0 !important; max-width:none !important; }
     .gutter { padding-left:0 !important; padding-right:0 !important; }
     .preview-wrap { display:block !important; overflow:visible !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
@@ -142,6 +142,54 @@
   .tabs { display:flex; flex-wrap:wrap; gap:8px; max-width:1300px; margin:0 auto; padding-block:0 12px; }
   .tab { padding:8px 18px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:999px; font-weight:600; }
   .tab[aria-selected="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  /* Labels & Addresses: clear, step-by-step workspace */
+  #lblview.reg { grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); align-items:start; }
+  #lblview .lb-editor, #lblview .lb-side { min-width:0; }
+  #lblview .lb-editor { padding:18px; }
+  #lblview .lb-title { margin:0; font-size:21px; color:var(--ink); }
+  #lblview .lb-intro { margin:4px 0 0; color:var(--muted); font-size:13px; }
+  #lblview .lb-step { border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+  #lblview .lb-stephead { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  #lblview .lb-number { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; flex:none; }
+  #lblview .lb-stephead strong { display:block; font-size:14px; }
+  #lblview .lb-stephead small { display:block; color:var(--muted); font-size:12px; margin-top:1px; }
+  #lblview .lbtypes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
+  #lblview .lbtypes label { position:relative; display:flex; flex-direction:column; gap:3px; text-transform:none; letter-spacing:0; font-size:13px; color:var(--ink); margin:0; border:1px solid var(--line); border-radius:9px; padding:11px 12px; cursor:pointer; background:var(--field); min-height:67px; }
+  #lblview .lbtypes label span { font-weight:700; }
+  #lblview .lbtypes label small { display:block; font-weight:400; color:var(--muted); font-size:11px; line-height:1.3; }
+  #lblview .lbtypes input { position:absolute; opacity:0; pointer-events:none; width:auto; }
+  #lblview .lbtypes label:has(input:checked) { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--field)); box-shadow:0 0 0 1px var(--accent); }
+  #lblview .lbtypes label:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+  #lblview #lbForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+  #lblview #lbForm .lb-field { min-width:0; }
+  #lblview #lbForm .lb-field:has(textarea) { grid-column:1 / -1; }
+  #lblview #lbForm label { margin-top:9px; }
+  #lblview .lb-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  #lblview .lb-actions button { min-height:38px; }
+  #lblview .lb-savedbox { padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--field); }
+  #lblview .lb-savedbox .hint { margin-top:7px; }
+  #lblview .lb-savedbox .btns { margin-top:8px; }
+  #lblview .lb-advanced { margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; }
+  #lblview .lb-advanced summary { cursor:pointer; color:var(--muted); font-size:13px; font-weight:600; }
+  #lblview .lb-advanced .lb-advanced-inner { padding-top:8px; }
+  #lblview .lb-side { display:grid; gap:14px; align-content:start; }
+  #lblview .lb-side .panel { padding:15px; }
+  #lblview .lb-side .lb-stephead { margin-bottom:8px; }
+  #lblview .lb-download-options { display:flex; flex-wrap:wrap; gap:12px; margin:8px 0 12px; }
+  #lblview .lb-download-options .chk { margin:0; }
+  #lblview #lbSave { width:100%; min-height:42px; font-weight:700; }
+  #lblview #lbClear { width:100%; margin-top:7px; }
+  #lblview #lbInfo { margin-top:8px; }
+  @media (max-width:900px) { #lblview.reg { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:560px) {
+    #lblview .lbtypes { grid-template-columns:1fr; }
+    #lblview #lbForm { grid-template-columns:minmax(0,1fr); }
+    #lblview #lbForm .lb-field:has(textarea) { grid-column:auto; }
+    #lblview .lb-editor { padding:13px; }
+  }
+  .lbstage { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; background:var(--desk); margin-top:6px; }
+  .lbpaper { position:absolute; left:0; top:0; background:#fff; color:#000; transform-origin:0 0; box-shadow:0 1px 6px rgba(0,0,0,.18); overflow:hidden; box-sizing:border-box; }
+  .lbempty { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:var(--muted); font-size:13px; text-align:center; padding:12px; }
   .reg { display:grid; grid-template-columns:400px minmax(0,1fr); gap:16px; max-width:1300px; margin:0 auto; padding-block:10px 32px; }
   .reg > * { min-width:0; }
   @media (max-width:900px) { .reg { grid-template-columns:minmax(0,1fr); } }
@@ -183,10 +231,92 @@
   <div class="tabs gutter" role="tablist">
     <button class="tab" id="tabWrite" hidden role="tab" aria-selected="true">Write a letter</button>
     <button class="tab" id="tabReg" hidden role="tab" aria-selected="false">Sent register <span id="regCount"></span></button>
+    <button class="tab" id="tabLbl" hidden role="tab" aria-selected="false">Labels &amp; addresses</button>
     <span class="who push" id="who"></span>
     <button class="chip" id="syncchip" data-state="off" title="Sync with Google Drive" aria-live="polite"><span class="dot"></span><span id="synctext">Not connected</span></button>
     <button class="tab" id="connbtn">Sign in</button>
   </div>
+
+  <section class="reg gutter" id="lblview" hidden>
+    <div class="panel lb-editor">
+      <div>
+        <h2 class="lb-title">Labels &amp; Addresses</h2>
+        <p class="lb-intro">Create an address sticker, envelope or file label in a few simple steps.</p>
+      </div>
+
+      <div class="lb-step">
+        <div class="lb-stephead"><span class="lb-number">1</span><div><strong>Choose a label type</strong><small>Select what you want to make.</small></div></div>
+        <div class="lbtypes" id="lbTypes"></div>
+      </div>
+
+      <div class="lb-step" id="lbSavedAddressSection">
+        <div class="lb-stephead"><span class="lb-number">2</span><div><strong>Use a saved address</strong><small>Choose an address already stored in Google Drive.</small></div></div>
+        <div class="lb-savedbox">
+          <label for="lbAddrSearch" style="margin-top:0">Find an address</label>
+          <input id="lbAddrSearch" type="search" placeholder="Search name, organisation or town">
+          <label for="lbAddrList">Saved addresses</label>
+          <select id="lbAddrList" aria-label="Saved addresses"><option value="">No saved addresses yet</option></select>
+          <div class="btns"><button class="alt" id="lbAddrUse" type="button">Use this address</button></div>
+        </div>
+      </div>
+
+      <div class="lb-step" id="lbSavedFileSection" hidden>
+        <div class="lb-stephead"><span class="lb-number">2</span><div><strong>Use a saved file label</strong><small>Load a previously saved file label from Google Drive.</small></div></div>
+        <div class="lb-savedbox">
+          <label for="lbFileList" style="margin-top:0">Saved file labels</label>
+          <select id="lbFileList" aria-label="Saved file labels"><option value="">No saved file labels yet</option></select>
+          <div class="btns"><button class="alt" id="lbFileUse" type="button">Use this file label</button></div>
+        </div>
+      </div>
+
+
+      <div class="lb-step">
+        <div class="lb-stephead"><span class="lb-number">3</span><div><strong>Enter the details</strong><small>Fill in only the information you need.</small></div></div>
+        <div id="lbForm"></div>
+        <div class="lb-actions" id="lbAddressActions">
+          <button class="alt" id="lbFromLetter" type="button" hidden>Copy recipient from letter</button>
+          <button id="lbAddrSave" type="button">Save address to Drive</button>
+        </div>
+        <div class="lb-actions" id="lbFileActions" hidden>
+          <button id="lbFileSave" type="button">Save this file label to Drive</button>
+        </div>
+      </div>
+
+      <div class="hint" id="lbLibraryStatus">Sign in to load and save your addresses in Google Drive. Your records are stored in Drive, not in this HTML file.</div>
+
+      <details class="lb-advanced">
+        <summary>Manage saved items and import from a file</summary>
+        <div class="lb-advanced-inner">
+          <p class="hint">Import is needed only for your first setup or when adding a new list.</p>
+          <div class="btns">
+            <button class="alt" id="lbAddrDelete" type="button">Delete selected address</button>
+            <button class="alt" id="lbFileDelete" type="button">Delete selected file label</button>
+          </div>
+          <label for="lbImport">Import addresses and labels (JSON)</label>
+          <input type="file" id="lbImport" accept=".json,application/json">
+        </div>
+      </details>
+    </div>
+
+    <div class="lb-side">
+      <div class="panel">
+        <div class="lb-stephead"><span class="lb-number">4</span><div><strong>Preview your label</strong><small>Check the layout before downloading.</small></div></div>
+        <div class="lbstage" id="lbStage"><div class="lbpaper" id="lbPaper"></div><div class="lbempty" id="lbEmpty">Your preview will appear here as you enter details.</div></div>
+        <div class="hint" id="lbInfo"></div>
+      </div>
+      <div class="panel">
+        <div class="lb-stephead"><span class="lb-number">5</span><div><strong>Create your label</strong><small>Choose the file format you need.</small></div></div>
+        <div class="lb-download-options">
+          <label class="chk"><input type="checkbox" id="lbWord" checked> Word (.doc)</label>
+          <label class="chk"><input type="checkbox" id="lbPdf" checked> PDF</label>
+        </div>
+        <button id="lbSave" type="button">Create &amp; download</button>
+        <button class="alt" id="lbClear" type="button">Start over</button>
+        <div class="hint" id="lbStatus" role="status"></div>
+        <div class="hint" id="lbNote"></div>
+      </div>
+    </div>
+  </section>
 
   <div class="modal" id="dimmodal" role="dialog" aria-modal="true" aria-labelledby="dimtitle" hidden>
   <form class="box" id="dimform" novalidate>
@@ -227,6 +357,36 @@
   </form>
 </div>
 
+  <div class="modal" id="bannsmodal" role="dialog" aria-modal="true" aria-labelledby="bannstitle" hidden>
+    <form class="box" id="bannsform" novalidate>
+      <h2 id="bannstitle">Banns letter: details</h2>
+      <div class="hint" style="margin-top:0">Fill in the red-highlighted details from your Word letter. The remaining wording stays the same as your uploaded format.</div>
+      <fieldset><legend>Parish priest and address</legend><div class="mgrid">
+        <div class="wide"><label for="b_priest">Parish priest’s name</label><input id="b_priest" data-bk="priest" type="text" placeholder="Rev. Fr. Anil Pradeep Tete" autocomplete="off"></div>
+        <div class="wide"><label for="b_church">Church / parish name</label><input id="b_church" data-bk="church" type="text" placeholder="Krus Vijay Catholic Church" autocomplete="off"></div>
+        <div><label for="b_village">Place / locality</label><input id="b_village" data-bk="village" type="text" placeholder="Bihabandh" autocomplete="off"></div>
+        <div><label for="b_po">Post Office</label><input id="b_po" data-bk="po" type="text" placeholder="Lanjiberna" autocomplete="off"></div>
+        <div><label for="b_district">District</label><input id="b_district" data-bk="district" type="text" placeholder="Sundergarh" autocomplete="off"></div>
+        <div><label for="b_state">State</label><input id="b_state" data-bk="state" type="text" placeholder="ODISHA" autocomplete="off"></div>
+        <div><label for="b_pin">PIN Code</label><input id="b_pin" data-bk="pin" type="text" inputmode="numeric" placeholder="770023" autocomplete="off"></div>
+      </div></fieldset>
+      <fieldset><legend>Candidate and parents</legend><div class="mgrid">
+        <div class="wide"><label for="b_candidate">Candidate’s name and title</label><input id="b_candidate" data-bk="candidate" type="text" placeholder="Dn. Bikash Minz, TOR" autocomplete="off"></div>
+        <div class="wide"><label for="b_father">Father’s name (include Mr.)</label><input id="b_father" data-bk="father" type="text" placeholder="Mr. Gabriel Minz" autocomplete="off"></div>
+        <div class="wide"><label class="chk"><input id="b_fLate" data-bk="fLate" type="checkbox"> Father is late (adds “Late” before Mr.)</label></div>
+        <div class="wide"><label for="b_mother">Mother’s name (include Mrs.)</label><input id="b_mother" data-bk="mother" type="text" placeholder="Katrina Minz" autocomplete="off"></div>
+        <div class="wide"><label class="chk"><input id="b_mLate" data-bk="mLate" type="checkbox"> Mother is late (adds “Late” before Mrs.)</label></div>
+        <div class="wide"><label for="b_homeVillage">Candidate’s native village</label><input id="b_homeVillage" data-bk="homeVillage" type="text" placeholder="Gyanpali" autocomplete="off"></div>
+      </div></fieldset>
+      <fieldset><legend>Ordaining bishop</legend><div class="mgrid">
+        <div class="wide"><label for="b_bishop">Bishop’s name (without “Most Rev.”)</label><input id="b_bishop" data-bk="bishop" type="text" placeholder="Kishor Kumar Kujur, DD" autocomplete="off"></div>
+        <div><label for="b_dio">Diocese</label><input id="b_dio" data-bk="dio" type="text" placeholder="Rourkela" autocomplete="off"></div>
+        <div><label for="b_dioState">State</label><input id="b_dioState" data-bk="dioState" type="text" placeholder="Odisha" autocomplete="off"></div>
+      </div></fieldset>
+      <div class="btns"><button type="submit" id="bannsgo">Fill the letter</button><button type="button" class="alt" id="bannsskip">Skip for now</button></div>
+    </form>
+  </div>
+
 <div class="gutter" id="connwrap" hidden>
     <div class="panel conn">
       <form id="authform" autocomplete="on" novalidate>
@@ -258,9 +418,10 @@
         <option value="dto">DTO letter</option>
         <option value="notice">Notice / Circular</option>
         <option value="dimissorial">Dimissorial letter</option>
-        <option value="banns">Banns letter</option>
+        <option value="banns">Banns letter (Priestly ordination)</option>
       </select>
       <button class="alt" id="dimedit" type="button" hidden style="margin-top:8px">Edit dimissorial details</button>
+      <button class="alt" id="bannsedit" type="button" hidden style="margin-top:8px">Edit banns details</button>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="onepage" checked> Keep the letter on one A4 page (the text shrinks a little if needed)</label>
 
       <label for="padsel">Letterpad</label>
@@ -352,6 +513,7 @@ Your Name</textarea>
       <div id="histbox" hidden>
         <label for="histsearch">Letter history <span id="histcount"></span></label>
         <input id="histsearch" placeholder="Search by ref, name, subject…">
+        <div class="hint">You can edit or delete only letters created by your own account. Older letters without a verified owner ID are protected.</div>
         <div class="hint" id="dbstatus"></div>
         <div id="histlist"></div>
         <div class="btns">
@@ -594,7 +756,7 @@ Your Name</textarea>
 
   function saveDraft() { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); o.pad = curPad; lsSet(DKEY, JSON.stringify(o)); }
   function loadDraft() { try { var o = JSON.parse(lsGet(DKEY) || 'null'); if (o) { FIELDS.forEach(function (f) { if (o[f] !== undefined) $(f).value = o[f]; }); if (o.pad !== undefined) curPad = Math.max(0, Number(o.pad) || 0); } } catch (e) {} }
-  function changed() { render(); saveDraft(); $('dimedit').hidden = $('tpl').value !== 'dimissorial'; }
+  function changed() { render(); saveDraft(); $('dimedit').hidden = $('tpl').value !== 'dimissorial'; $('bannsedit').hidden = $('tpl').value !== 'banns'; }
 
   /* ---------- letterhead image ---------- */
   $('lhfile').addEventListener('change', function (e) {
@@ -808,7 +970,7 @@ Your Name</textarea>
   var lpath = function (id) { return 'Letters/' + id + '.json'; };
   function details(r) {   // the only parts of a letter that go to Drive when a folder or browser is linked
     var f = r.f || {};
-    return { id: r.id, saved: r.saved, createdBy: r.createdBy || '', local: true, f: { org: f.org || '', date: f.date || '', ref: f.ref || '', to: plain(f.to), subj: plain(f.subj) } };
+    return { id: r.id, saved: r.saved, createdBy: r.createdBy || '', createdByCode: r.createdByCode || '', local: true, f: { org: f.org || '', date: f.date || '', ref: f.ref || '', to: plain(f.to), subj: plain(f.subj) } };
   }
   function driveLetter(r) { if (store) return details(r); var o = Object.assign({}, r); delete o.nolocal; delete o.local; return o; }
   async function putLetter(r) {
@@ -940,7 +1102,7 @@ Your Name</textarea>
   async function moveOld() {
     if (!store) return 0;
     var n = 0, L = [];
-    letters.forEach(function (r) { if (!r.private && !r.local && r.f && 'body' in r.f) L.push(r); });
+    letters.forEach(function (r) { if (ownsLetter(r) && !r.private && !r.local && r.f && 'body' in r.f) L.push(r); });
     for (var i = 0; i < L.length; i++) { if (await putLetter(L[i])) n++; }
     var S = {}, any = false;
     subs.forEach(function (v, id) { if (v.inDrive && v.body) { S[id] = { body: v.body, sal: v.sal || '' }; any = true; } });
@@ -1028,6 +1190,283 @@ Your Name</textarea>
     await loadAll(true); renderStore();
   });
 
+
+  /* ---------- labels and addresses: file labels, envelopes and address stickers ---------- */
+  var LB_ADDRESS = [['name', 'Name', 1], ['desig', 'Designation', 1], ['org', 'Office / Organisation', 1], ['addr', 'Address (house, street, area)', 2], ['city', 'City / Town', 1], ['district', 'District', 1], ['state', 'State', 1], ['pin', 'PIN Code', 1], ['phone', 'Phone / Mobile', 1]];
+  var LB_TYPES = {
+    file: { label: 'File Label', hint: 'Box for a file or folder', page: { w: 21, h: 29.7, m: 2 },
+      fields: [['file_no', 'File No.', 1], ['title', 'File Title / Subject', 2], ['dept', 'Department / Section', 1], ['year', 'Year / Period', 1], ['remarks', 'Remarks', 2]] },
+    envelope: { label: 'Envelope', hint: 'DL 22 × 11 cm, with sender', page: { w: 22, h: 11, m: 1 },
+      fields: LB_ADDRESS.concat([['f_name', 'Sender Name (optional)', 1], ['f_addr', 'Sender Address (optional)', 2]]) },
+    sticker: { label: 'Address Sticker', hint: 'Boxed address on A4', page: { w: 21, h: 29.7, m: 2 }, fields: LB_ADDRESS }
+  };
+  var lbCur = 'sticker', lbVals = { file: {}, envelope: {}, sticker: {} };
+  // The address book and reusable label presets are loaded from the signed-in user's Drive settings.
+  // No contact or label records are bundled into this HTML file.
+  var lbLibrary = { addresses: [], fileLabels: [] }, lbSelectedAddressId = '', lbSelectedFileId = '';
+  var lbL = function (text, size, bold, align) { return { text: text, size: size || 12, bold: !!bold, align: align || 'center' }; };
+  var lbT = function (d, k) { return (d[k] || '').trim(); };
+  var lbRows = function (v) { return v.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
+  function lbAddressLines(d, size) {
+    var out = [];
+    if (lbT(d, 'name')) out.push(lbL(lbT(d, 'name'), size + 1, true, 'left'));
+    ['desig', 'org'].forEach(function (k) { if (lbT(d, k)) out.push(lbL(lbT(d, k), size, false, 'left')); });
+    lbRows(lbT(d, 'addr')).forEach(function (r) { out.push(lbL(r, size, false, 'left')); });
+    var cd = [lbT(d, 'city'), lbT(d, 'district')].filter(Boolean).join(', ');
+    if (cd) out.push(lbL(cd, size, false, 'left'));
+    var sp = lbT(d, 'state');
+    if (lbT(d, 'pin')) sp = (sp ? sp + ' - ' : 'PIN - ') + lbT(d, 'pin');
+    if (sp) out.push(lbL(sp, size, true, 'left'));
+    if (lbT(d, 'phone')) out.push(lbL('Mob: ' + lbT(d, 'phone'), size - 1, false, 'left'));
+    return out;
+  }
+  function lbBuild(kind, d) {
+    if (kind === 'file') {
+      var o = [];
+      if (lbT(d, 'file_no')) o.push(lbL('FILE NO: ' + lbT(d, 'file_no'), 14, true));
+      lbRows(lbT(d, 'title')).forEach(function (r) { o.push(lbL(r.toUpperCase(), 20, true)); });
+      if (lbT(d, 'dept')) o.push(lbL(lbT(d, 'dept'), 13, false));
+      if (lbT(d, 'year')) o.push(lbL(lbT(d, 'year'), 13, true));
+      lbRows(lbT(d, 'remarks')).forEach(function (r) { o.push(lbL(r, 11, false)); });
+      return { main: o, sender: [] };
+    }
+    if (kind === 'envelope') {
+      var sd = [];
+      if (lbT(d, 'f_name') || lbT(d, 'f_addr')) {
+        sd.push(lbL('From:', 9, true, 'left'));
+        if (lbT(d, 'f_name')) sd.push(lbL(lbT(d, 'f_name'), 10, true, 'left'));
+        lbRows(lbT(d, 'f_addr')).forEach(function (r) { sd.push(lbL(r, 10, false, 'left')); });
+      }
+      return { main: lbAddressLines(d, 14), sender: sd };
+    }
+    return { main: lbAddressLines(d, 13), sender: [] };
+  }
+  var lbEsc = function (v) { return v.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function lbLinesHTML(lines) {
+    return lines.map(function (l) {
+      return '<p style="margin:0 0 2pt 0;text-align:' + l.align + ';font-family:Arial,Helvetica,\'Nirmala UI\',sans-serif;font-size:' + l.size + 'pt;font-weight:' + (l.bold ? 'bold' : 'normal') + ';line-height:1.25">' + lbEsc(l.text) + '</p>';
+    }).join('');
+  }
+  function lbSheetHTML(kind, d) {
+    var b = lbBuild(kind, d);
+    if (kind === 'envelope') {
+      var from = b.sender.length ? '<div style="width:9cm">' + lbLinesHTML(b.sender) + '</div>' : '';
+      return from + '<div style="margin-left:9cm;margin-top:' + (b.sender.length ? '1.3cm' : '3cm') + '">' + lbLinesHTML(b.main) + '</div>';
+    }
+    var w = kind === 'file' ? 14 : 10, h = kind === 'file' ? 8 : 5.5;
+    return '<table align="center" style="border-collapse:collapse;width:' + w + 'cm;height:' + h + 'cm;margin:0 auto"><tr><td style="border:1.5pt solid #000;padding:0.4cm;vertical-align:middle;height:' + h + 'cm">' + lbLinesHTML(b.main) + '</td></tr></table>';
+  }
+  var lbHasContent = function (kind, d) { return lbBuild(kind, d).main.length > 0; };
+  function lbWordHTML(kind, d) {
+    var p = LB_TYPES[kind].page;
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">\n<head><meta charset="utf-8"><title>Label</title>\n<style>\n@page WordSection1{size:' + p.w + 'cm ' + p.h + 'cm;margin:' + p.m + 'cm ' + p.m + 'cm ' + p.m + 'cm ' + p.m + 'cm;mso-page-orientation:' + (p.w > p.h ? 'landscape' : 'portrait') + '}\ndiv.WordSection1{page:WordSection1}\nbody{font-family:Arial,sans-serif}\n</style></head>\n<body><div class="WordSection1">' + lbSheetHTML(kind, d) + '</div></body></html>';
+  }
+  function lbCollect() { var d = {}; document.querySelectorAll('#lbForm [data-k]').forEach(function (el) { d[el.getAttribute('data-k')] = el.value.trim(); }); return d; }
+  function lbAddrKey(d) {
+    return hid('la', [d.name, d.desig, d.org, d.addr, d.city, d.district, d.state, d.pin, d.phone].join('|').toLowerCase());
+  }
+  function lbFileKey(d) { return hid('lf', [d.file_no, d.title, d.dept, d.year, d.remarks].join('|').toLowerCase()); }
+  function lbAddrCaption(d) { return [d.name, d.org, d.city || d.district].filter(Boolean).join(' — ') || 'Unnamed address'; }
+  function lbFileCaption(d) { return [d.file_no, d.title, d.year].filter(Boolean).join(' — ') || 'Untitled file label'; }
+  function lbCleanLibrary() {
+    lbLibrary.addresses = (lbLibrary.addresses || []).filter(function (x) { return x && typeof x === 'object'; });
+    lbLibrary.fileLabels = (lbLibrary.fileLabels || []).filter(function (x) { return x && typeof x === 'object'; });
+  }
+  function lbLoadLibrary() {
+    var saved = settings && settings.labelLibrary || {};
+    lbLibrary = { addresses: Array.isArray(saved.addresses) ? saved.addresses.slice() : [], fileLabels: Array.isArray(saved.fileLabels) ? saved.fileLabels.slice() : [] };
+    lbCleanLibrary(); lbRenderLibrary();
+  }
+  function lbSaveLibrary(message) {
+    lbCleanLibrary();
+    settings.labelLibrary = { addresses: lbLibrary.addresses, fileLabels: lbLibrary.fileLabels };
+    saveSettings();
+    $('lbLibraryStatus').className = 'hint';
+    $('lbLibraryStatus').textContent = (message || 'Changes sent to Google Drive.') + ' Check the sync indicator at the top for the save status.';
+    lbRenderLibrary();
+  }
+  function lbRenderLibrary() {
+    var as = $('lbAddrList'), fs = $('lbFileList');
+    if (!as || !fs) return;
+    var q = ($('lbAddrSearch').value || '').toLowerCase().trim();
+    var aa = lbLibrary.addresses.filter(function (a) { return !q || lbAddrCaption(a).toLowerCase().indexOf(q) >= 0 || [a.addr, a.district, a.state, a.pin, a.phone].join(' ').toLowerCase().indexOf(q) >= 0; });
+    as.innerHTML = '';
+    if (!aa.length) { var ao = document.createElement('option'); ao.value = ''; ao.textContent = lbLibrary.addresses.length ? 'No matching addresses' : 'No saved addresses yet'; as.appendChild(ao); }
+    aa.sort(function (a, b) { return lbAddrCaption(a).localeCompare(lbAddrCaption(b)); }).forEach(function (a) {
+      var o = document.createElement('option'); o.value = a.id; o.textContent = lbAddrCaption(a); as.appendChild(o);
+    });
+    if (aa.some(function (a) { return a.id === lbSelectedAddressId; })) as.value = lbSelectedAddressId;
+    else lbSelectedAddressId = as.value;
+    fs.innerHTML = '';
+    var ff = lbLibrary.fileLabels.slice().sort(function (a, b) { return lbFileCaption(a).localeCompare(lbFileCaption(b)); });
+    if (!ff.length) { var fo = document.createElement('option'); fo.value = ''; fo.textContent = 'No saved file labels yet'; fs.appendChild(fo); }
+    ff.forEach(function (a) { var o = document.createElement('option'); o.value = a.id; o.textContent = lbFileCaption(a); fs.appendChild(o); });
+    if (ff.some(function (a) { return a.id === lbSelectedFileId; })) fs.value = lbSelectedFileId;
+    else lbSelectedFileId = fs.value;
+    if (me) $('lbLibraryStatus').textContent = lbLibrary.addresses.length + ' address' + (lbLibrary.addresses.length === 1 ? '' : 'es') + ' and ' + lbLibrary.fileLabels.length + ' file-label preset' + (lbLibrary.fileLabels.length === 1 ? '' : 's') + ' loaded from your Google Drive account.';
+  }
+  function lbSelectType(kind) {
+    lbVals[lbCur] = lbCollect(); lbCur = kind; lbBuildTypes(); lbBuildForm();
+  }
+  $('lbAddrSearch').addEventListener('input', lbRenderLibrary);
+  $('lbAddrList').addEventListener('change', function () { lbSelectedAddressId = this.value; });
+  $('lbFileList').addEventListener('change', function () { lbSelectedFileId = this.value; });
+  $('lbAddrUse').addEventListener('click', function () {
+    var a = lbLibrary.addresses.find(function (x) { return x.id === $('lbAddrList').value; });
+    if (!a) { $('lbLibraryStatus').textContent = 'Select an address first.'; return; }
+    if (lbCur === 'file') lbSelectType('sticker');
+    var d = {}; LB_ADDRESS.forEach(function (f) { d[f[0]] = a[f[0]] || ''; });
+    lbVals[lbCur] = Object.assign({}, lbVals[lbCur] || {}, d); lbBuildForm();
+    $('lbLibraryStatus').textContent = 'Address loaded into the ' + LB_TYPES[lbCur].label + ' form.';
+  });
+  $('lbAddrSave').addEventListener('click', function () {
+    if (lbCur === 'file') { $('lbLibraryStatus').textContent = 'Choose Envelope or Address Sticker before saving an address.'; return; }
+    var d = lbCollect();
+    if (!d.name && !d.org && !d.addr && !d.city && !d.district) { $('lbLibraryStatus').textContent = 'Enter a name or address before saving.'; return; }
+    d.id = lbAddrKey(d); var i = lbLibrary.addresses.findIndex(function (a) { return a.id === d.id; });
+    if (i < 0) lbLibrary.addresses.push(d); else lbLibrary.addresses[i] = d;
+    lbSelectedAddressId = d.id; lbSaveLibrary(i < 0 ? 'Address added to your Google Drive library.' : 'Existing address updated in your Google Drive library.');
+  });
+  $('lbAddrDelete').addEventListener('click', function () {
+    var id = $('lbAddrList').value; if (!id) { $('lbLibraryStatus').textContent = 'Select an address first.'; return; }
+    if (!confirm('Delete this saved address from your Google Drive library?')) return;
+    lbLibrary.addresses = lbLibrary.addresses.filter(function (a) { return a.id !== id; }); lbSelectedAddressId = '';
+    lbSaveLibrary('Address deleted from your Google Drive library.');
+  });
+  $('lbFileUse').addEventListener('click', function () {
+    var a = lbLibrary.fileLabels.find(function (x) { return x.id === $('lbFileList').value; });
+    if (!a) { $('lbLibraryStatus').textContent = 'Select a file label first.'; return; }
+    if (lbCur !== 'file') lbSelectType('file');
+    var d = {}; LB_TYPES.file.fields.forEach(function (f) { d[f[0]] = a[f[0]] || ''; });
+    lbVals.file = d; lbBuildForm(); $('lbLibraryStatus').textContent = 'File label loaded into the form.';
+  });
+  $('lbFileSave').addEventListener('click', function () {
+    if (lbCur !== 'file') { $('lbLibraryStatus').textContent = 'Choose File Label before saving a file-label preset.'; return; }
+    var d = lbCollect(); if (!d.title && !d.file_no) { $('lbLibraryStatus').textContent = 'Enter a file number or title before saving.'; return; }
+    d.id = lbFileKey(d); var i = lbLibrary.fileLabels.findIndex(function (a) { return a.id === d.id; });
+    if (i < 0) lbLibrary.fileLabels.push(d); else lbLibrary.fileLabels[i] = d;
+    lbSelectedFileId = d.id; lbSaveLibrary(i < 0 ? 'File-label preset added to Google Drive.' : 'File-label preset updated in Google Drive.');
+  });
+  $('lbFileDelete').addEventListener('click', function () {
+    var id = $('lbFileList').value; if (!id) { $('lbLibraryStatus').textContent = 'Select a file label first.'; return; }
+    if (!confirm('Delete this file-label preset from your Google Drive library?')) return;
+    lbLibrary.fileLabels = lbLibrary.fileLabels.filter(function (a) { return a.id !== id; }); lbSelectedFileId = '';
+    lbSaveLibrary('File-label preset deleted from Google Drive.');
+  });
+  $('lbImport').addEventListener('change', async function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (!me) { $('lbLibraryStatus').textContent = 'Sign in first to import records into Google Drive.'; this.value = ''; return; }
+    try {
+      var payload = JSON.parse(await f.text());
+      if (!payload || (!Array.isArray(payload.addresses) && !Array.isArray(payload.fileLabels))) throw new Error('The JSON must contain an addresses array and/or fileLabels array.');
+      var addedA = 0, addedF = 0;
+      (payload.addresses || []).forEach(function (a) {
+        var d = {}; LB_ADDRESS.forEach(function (k) { d[k[0]] = String(a[k[0]] || '').trim(); });
+        if (!d.name && !d.org && !d.addr && !d.city && !d.district) return;
+        d.id = a.id || lbAddrKey(d);
+        var i = lbLibrary.addresses.findIndex(function (x) { return x.id === d.id; });
+        if (i < 0) { lbLibrary.addresses.push(d); addedA++; } else lbLibrary.addresses[i] = Object.assign({}, lbLibrary.addresses[i], d);
+      });
+      (payload.fileLabels || []).forEach(function (a) {
+        var d = {}; LB_TYPES.file.fields.forEach(function (k) { d[k[0]] = String(a[k[0]] || '').trim(); });
+        if (!d.title && !d.file_no) return;
+        d.id = a.id || lbFileKey(d);
+        var i = lbLibrary.fileLabels.findIndex(function (x) { return x.id === d.id; });
+        if (i < 0) { lbLibrary.fileLabels.push(d); addedF++; } else lbLibrary.fileLabels[i] = Object.assign({}, lbLibrary.fileLabels[i], d);
+      });
+      lbSaveLibrary('Imported ' + addedA + ' new address' + (addedA === 1 ? '' : 'es') + ' and ' + addedF + ' new file-label preset' + (addedF === 1 ? '' : 's') + '.');
+      this.value = '';
+    } catch (e) { $('lbLibraryStatus').className = 'hint err'; $('lbLibraryStatus').textContent = 'Import failed: ' + (e.message || 'Check that the file is valid JSON.'); this.value = ''; }
+  });
+  function lbBuildTypes() {
+    $('lbTypes').innerHTML = Object.keys(LB_TYPES).map(function (k) {
+      var v = LB_TYPES[k];
+      return '<label><input type="radio" name="lbtype" value="' + k + '"' + (k === lbCur ? ' checked' : '') + '><span>' + lbEsc(v.label) + '</span><small>' + lbEsc(v.hint) + '</small></label>';
+    }).join('');
+    document.querySelectorAll('input[name=lbtype]').forEach(function (r) {
+      r.addEventListener('change', function (e) { lbVals[lbCur] = lbCollect(); lbCur = e.target.value; lbBuildForm(); lbMsg(''); });
+    });
+  }
+  function lbBuildForm() {
+    var saved = lbVals[lbCur] || {};
+    $('lbForm').innerHTML = LB_TYPES[lbCur].fields.map(function (f) {
+      var v = lbEsc(saved[f[0]] || ''), el = f[2] === 1
+        ? '<input type="text" id="lb_' + f[0] + '" data-k="' + f[0] + '" value="' + v + '" autocomplete="off">'
+        : '<textarea id="lb_' + f[0] + '" data-k="' + f[0] + '" rows="' + f[2] + '">' + v + '</textarea>';
+      return '<div class="lb-field"><label for="lb_' + f[0] + '">' + lbEsc(f[1]) + '</label>' + el + '</div>';
+    }).join('');
+    document.querySelectorAll('#lbForm [data-k]').forEach(function (el) { el.addEventListener('input', lbRender); });
+    $('lbFromLetter').hidden = lbCur === 'file';
+    $('lbAddressActions').hidden = lbCur === 'file';
+    $('lbFileActions').hidden = lbCur !== 'file';
+    $('lbSavedAddressSection').hidden = lbCur === 'file';
+    $('lbSavedFileSection').hidden = lbCur !== 'file';
+    lbRender();
+  }
+  function lbRender() {
+    if ($('lblview').hidden) return;
+    var d = lbCollect(), pg = LB_TYPES[lbCur].page, ok = lbHasContent(lbCur, d), stage = $('lbStage'), paper = $('lbPaper');
+    paper.style.width = pg.w + 'cm'; paper.style.height = pg.h + 'cm'; paper.style.padding = pg.m + 'cm';
+    paper.innerHTML = ok ? lbSheetHTML(lbCur, d) : '';
+    var cmPx = 96 / 2.54, avail = stage.clientWidth || 400, scale = Math.min(1, avail / (pg.w * cmPx));
+    paper.style.transform = 'scale(' + scale + ')';
+    stage.style.height = Math.max(140, Math.min(pg.h, 13) * cmPx * scale) + 'px';
+    $('lbEmpty').style.display = ok ? 'none' : 'flex'; paper.style.visibility = ok ? 'visible' : 'hidden';
+    $('lbInfo').textContent = lbCur === 'envelope' ? 'Envelope, 22 × 11 cm landscape' : 'A4 page (top part shown)';
+    $('lbNote').textContent = 'Your saved addresses and file-label presets stay in Google Drive. ' + (store && store.writePdf ? 'This label will be saved in the “Labels” folder inside ' + store.label + '.' : 'This label will download to your Downloads folder.');
+  }
+  window.addEventListener('resize', lbRender);
+  function lbMsg(t, cls) { var el = $('lbStatus'); el.className = 'hint ' + (cls || ''); el.textContent = t; return el; }
+  var lbSafe = function (v) { return (v.replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 50)) || 'label'; };
+  function lbBaseName(kind, d) {
+    var n = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+    var stamp = n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) + '_' + p(n.getHours()) + p(n.getMinutes()) + p(n.getSeconds()), prefix, base;
+    if (kind === 'file') { prefix = 'FileLabel'; base = lbT(d, 'file_no') || lbT(d, 'title'); }
+    else { prefix = kind === 'envelope' ? 'Envelope' : 'AddressLabel'; base = lbT(d, 'name') || lbT(d, 'org'); }
+    return prefix + '_' + lbSafe(base) + '_' + stamp;
+  }
+  async function lbPdf(kind, d) {
+    var p = LB_TYPES[kind].page, holder = document.createElement('div'), el = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-10000px;top:0;';
+    el.style.cssText = 'background:#fff;color:#000;box-sizing:border-box;overflow:hidden;width:' + p.w + 'cm;height:calc(' + p.h + 'cm - 2px);padding:' + p.m + 'cm;';
+    el.innerHTML = lbSheetHTML(kind, d); holder.appendChild(el); document.body.appendChild(holder);
+    try {
+      return await html2pdf().set({ margin: 0, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'cm', format: [p.w, p.h], orientation: p.w > p.h ? 'landscape' : 'portrait' }, pagebreak: { mode: ['css'] } }).from(el).outputPdf('blob');
+    } finally { holder.remove(); }
+  }
+  async function lbPlace(file, blob) {   // into the linked folder (Labels), otherwise a download
+    var url = URL.createObjectURL(blob);
+    if (store && store.writePdf) { await lqueue(function () { return store.writePdf('Labels/' + file, blob); }); return { file: file, url: url, where: 'the “Labels” folder inside ' + store.label }; }
+    var a = document.createElement('a'); a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+    return { file: file, url: url, where: 'your Downloads folder' };
+  }
+  async function lbSave() {
+    var d = lbCollect();
+    if (!lbHasContent(lbCur, d)) { lbMsg('Please type something first.', 'err'); return; }
+    var wantWord = $('lbWord').checked, wantPdf = $('lbPdf').checked;
+    if (!wantWord && !wantPdf) { lbMsg('Tick Word and/or PDF.', 'err'); return; }
+    if (wantPdf && typeof html2pdf === 'undefined') { lbMsg('The PDF tool did not load. Check your connection and reload the page.', 'err'); return; }
+    if (store && !(await ensureAccess())) { lbMsg('Allow access to your folder first, using “Allow folder access” on the Write a letter tab.', 'err'); return; }
+    var btn = $('lbSave'); btn.disabled = true; lbMsg('Saving…');
+    try {
+      var name = lbBaseName(lbCur, d), made = [];
+      if (wantWord) made.push(await lbPlace(name + '.doc', new Blob(['﻿' + lbWordHTML(lbCur, d)], { type: 'application/msword' })));
+      if (wantPdf) made.push(await lbPlace(name + '.pdf', await lbPdf(lbCur, d)));
+      var el = lbMsg(made.map(function (m) { return m.file; }).join(' and ') + ' saved in ' + made[0].where + '. ', 'ok');
+      made.forEach(function (m) { var a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.download = m.file; a.textContent = 'Open ' + m.file.split('.').pop().toUpperCase(); el.appendChild(a); el.appendChild(document.createTextNode('  ')); });
+    } catch (e) { lbMsg('Could not save: ' + ((e && e.message) || e), 'err'); }
+    btn.disabled = false;
+  }
+  $('lbSave').addEventListener('click', lbSave);
+  $('lbClear').addEventListener('click', function () { lbVals[lbCur] = {}; lbBuildForm(); lbMsg(''); });
+  $('lbFromLetter').addEventListener('click', function () {   // first line is the name, the other lines the address
+    var lines = plain($('to').value).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!lines.length) { lbMsg('The To box of the letter is empty.', 'err'); return; }
+    $('lb_name').value = lines[0]; $('lb_addr').value = lines.slice(1).join('\n'); lbRender(); lbMsg('');
+  });
+  lbBuildTypes(); lbBuildForm();
+
   /* ---------- recipients and subjects ---------- */
   function saveRecipient() {
     var t = $('to').value.trim().replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n');
@@ -1104,13 +1543,33 @@ Your Name</textarea>
     f.pad = String(curPad);
     var id = f.ref.trim() ? f.ref.trim().replace(/[^\w-]+/g, '-') : 'letter-' + Date.now();
     var prev = letters.get(id);
-    return { id: id, saved: new Date().toISOString(), f: f, createdBy: (prev && prev.createdBy) || (me ? me.name : '') };
+    return {
+      id: id,
+      saved: new Date().toISOString(),
+      f: f,
+      // Ownership is a stable account code, not just a display name.
+      // Preserve the original creator when an existing letter is updated.
+      createdBy: (prev && prev.createdBy) || (me ? me.name : ''),
+      createdByCode: prev ? (prev.createdByCode || '') : (me ? String(me.code || '') : '')
+    };
+  }
+  function ownsLetter(r) {
+    return !!(me && me.code && r && r.createdByCode && String(r.createdByCode) === String(me.code));
   }
   async function saveToHistory() {
-    saveRecipient(); saveSubject();
     if (!hasContent()) return;
+    // Do not allow a user to overwrite a letter that belongs to another account,
+    // even when they manually type or paste its reference number.
+    var r = curRecord(), prev = letters.get(r.id);
+    if (prev && !ownsLetter(prev)) {
+      setStatus(prev.createdByCode
+        ? 'This letter belongs to another user. You can view its details, but only its creator can edit or delete it.'
+        : 'This older letter has no verified owner account. It is protected from editing and deletion.', 'err');
+      return null;
+    }
+    saveRecipient(); saveSubject();
     if (store && !(await ensureAccess())) { setStatus('Allow access to your folder to save the letter. Use “Allow folder access” under the letter history.', 'err'); return null; }
-    var r = curRecord(); letters.set(r.id, r); renderHist();
+    letters.set(r.id, r); renderHist();
     return (await putLetter(r)) ? r : null;
   }
   function renderHist() {
@@ -1128,19 +1587,46 @@ Your Name</textarea>
       mk('h3', 'To: ' + (plain(r.f.to).split('\n')[0] || '—'));
       if (r.createdBy) mk('h3', 'By ' + r.createdBy);
       var hb = document.createElement('div'); hb.className = 'hb';
-      var o = document.createElement('button'); o.textContent = 'Open'; o.addEventListener('click', function () { openRec(r); });
-      var x = document.createElement('button'); x.className = 'alt'; x.textContent = 'Delete';
-      arm(x, 'Delete?', function () {
-        letters.delete(r.id); renderHist(); dbDel('letters', r.id);
-        if (store) lqueue(function () { return store.remove(lpath(r.id)); }).catch(function () {});
-      });
-      if (r.private) { mk('h3', 'The text of this letter is private to ' + (r.createdBy || 'the person who wrote it') + '.'); }
-      else if (r.nolocal) { mk('h3', store ? 'The text of this letter is not in the linked folder. It was saved on another computer or folder.' : 'The text of this letter is kept in a folder or browser that is not linked here.'); hb.appendChild(x); d.appendChild(hb); }
-      else { hb.appendChild(o); hb.appendChild(x); d.appendChild(hb); }
+      var owner = ownsLetter(r);
+      if (owner && !r.private && !r.nolocal) {
+        var o = document.createElement('button'); o.textContent = 'Edit';
+        o.addEventListener('click', function () { openRec(r); });
+        hb.appendChild(o);
+      }
+      if (owner) {
+        var x = document.createElement('button'); x.className = 'alt'; x.textContent = 'Delete';
+        arm(x, 'Delete?', function () {
+          // Re-check ownership at the moment of deletion, not only when rendering the card.
+          if (!ownsLetter(r)) {
+            setStatus('You can delete only letters created by your own account.', 'err');
+            return;
+          }
+          letters.delete(r.id); renderHist(); dbDel('letters', r.id);
+          if (store) lqueue(function () { return store.remove(lpath(r.id)); }).catch(function () {});
+        });
+        hb.appendChild(x);
+      } else {
+        var lock = document.createElement('span'); lock.className = 'hint';
+        lock.textContent = r.createdByCode
+          ? 'Read only: only the creator can edit or delete this letter.'
+          : 'Read only: this older letter has no verified owner account.';
+        hb.appendChild(lock);
+      }
+      if (r.private) {
+        mk('h3', 'The text of this letter is private to ' + (r.createdBy || 'the person who wrote it') + '.');
+      } else if (r.nolocal) {
+        mk('h3', store ? 'The text of this letter is not in the linked folder. It was saved on another computer or folder.' : 'The text of this letter is kept in a folder or browser that is not linked here.');
+      }
+      d.appendChild(hb);
       box.appendChild(d);
     });
   }
   function openRec(r) {
+    // Guard the edit entry point too; hiding the button alone is not sufficient.
+    if (!ownsLetter(r)) {
+      setStatus('This letter is read-only. Only the account that created it can edit or delete it.', 'err');
+      return;
+    }
     if (r.private || r.nolocal) return;
     if (hasContent()) saveToHistory();
     FIELDS.forEach(function (k) { if (r.f[k] !== undefined) $(k).value = r.f[k]; });
@@ -1164,7 +1650,13 @@ Your Name</textarea>
     fr.onload = async function () {
       try {
         var d = JSON.parse(fr.result), n = 0;
-        (d.letters || []).forEach(function (r) { if (r && r.id && r.f && (!letters.has(r.id) || letters.get(r.id).saved < r.saved)) { letters.set(r.id, r); putLetter(r); n++; } });
+        (d.letters || []).forEach(function (r) {
+          if (!r || !r.id || !r.f || !me || !me.code || !r.createdByCode || String(r.createdByCode) !== String(me.code)) return;
+          var existing = letters.get(r.id);
+          // A restored backup may update only this account's own records.
+          if (existing && !ownsLetter(existing)) return;
+          if (!existing || existing.saved < r.saved) { letters.set(r.id, r); putLetter(r); n++; }
+        });
         (d.recipients || []).forEach(function (r) { if (r && r.text) { var id = hid('r', r.text.toLowerCase()); recips.set(id, r); dbSet('recipients', id, r); } });
         (d.subjects || []).forEach(function (r) { if (r && r.text) { var id = hid('s', r.text.toLowerCase()); subs.set(id, r); putSubject(id, r); } });
         (d.register || []).forEach(function (r) { if (r && r.id) { reg.set(r.id, r); dbSet('register', r.id, r); } });
@@ -1428,17 +1920,18 @@ Your Name</textarea>
 
   var curTab = 'write';
   function gate(on) {
-    $('tabWrite').hidden = !on; $('tabReg').hidden = !on;
-    if (!on) { $('writeview').hidden = true; $('regview').hidden = true; } else showTab(curTab);
+    $('tabWrite').hidden = !on; $('tabReg').hidden = !on; $('tabLbl').hidden = !on;
+    if (!on) { $('writeview').hidden = true; $('regview').hidden = true; $('lblview').hidden = true; } else showTab(curTab);
   }
   function showTab(name) {
-    curTab = name; var w = name === 'write';
-    $('writeview').hidden = !w; $('regview').hidden = w;
-    $('tabWrite').setAttribute('aria-selected', String(w)); $('tabReg').setAttribute('aria-selected', String(!w));
-    if (w) scalePaper(); else renderReg();
+    curTab = name;
+    $('writeview').hidden = name !== 'write'; $('regview').hidden = name !== 'reg'; $('lblview').hidden = name !== 'lbl';
+    [['tabWrite', 'write'], ['tabReg', 'reg'], ['tabLbl', 'lbl']].forEach(function (t) { $(t[0]).setAttribute('aria-selected', String(t[1] === name)); });
+    if (name === 'write') scalePaper(); else if (name === 'reg') renderReg(); else lbRender();
   }
   $('tabWrite').addEventListener('click', function () { showTab('write'); });
   $('tabReg').addEventListener('click', function () { showTab('reg'); });
+  $('tabLbl').addEventListener('click', function () { showTab('lbl'); });
   $('rsave').addEventListener('click', saveEntry);
   $('rcancel').addEventListener('click', function () { clearRegForm(); regMsg(''); });
   $('rcsv').addEventListener('click', openSheet);
@@ -1453,6 +1946,81 @@ Your Name</textarea>
 
   /* ---------- buttons and fields ---------- */
   FIELDS.forEach(function (f) { $(f).addEventListener('input', changed); });
+
+  /* ---------- Banns letter: details highlighted in the supplied Word template ---------- */
+  var bannsVals = {};
+  var BANNS_KEEP = ['bishop', 'dio', 'dioState'];  // standing ordaining-bishop details for this account
+  function bannsStoreKey() { return 'dlwBanns:' + (me ? me.code : ''); }
+  function bannsFields() { return Array.prototype.slice.call($('bannsmodal').querySelectorAll('[data-bk]')); }
+  function readBanns() {
+    var v = {};
+    bannsFields().forEach(function (f) { v[f.getAttribute('data-bk')] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
+    return v;
+  }
+  function closeBanns() { $('bannsmodal').hidden = true; }
+  function applyBanns(v) {
+    function g(k, label) { var x = String(v[k] || '').trim(); return x || '[' + label + ']'; }
+    var mother = g('mother', 'MOTHER’S NAME');
+    if (!/^mrs\.?\s/i.test(mother)) mother = 'Mrs. ' + mother;
+    if (v.mLate) mother = 'Late ' + mother;
+    var priest = g('priest', 'PARISH PRIEST’S NAME');
+    var church = g('church', 'CHURCH / PARISH NAME');
+    var locality = g('village', 'PLACE');
+    var po = g('po', 'POST OFFICE');
+    var district = g('district', 'DISTRICT');
+    var state = g('state', 'STATE');
+    var pin = g('pin', 'PIN CODE');
+    var bishop = g('bishop', 'BISHOP’S NAME');
+    var dio = g('dio', 'DIOCESE');
+    var dioState = g('dioState', 'STATE');
+    var candidate = g('candidate', 'CANDIDATE’S NAME');
+    var father = g('father', 'FATHER’S NAME');
+    if (!/^mr\.?\s/i.test(father)) father = 'Mr. ' + father;
+    if (v.fLate && !/^late\s/i.test(father)) father = 'Late ' + father;
+    var homeVillage = g('homeVillage', 'NATIVE VILLAGE');
+
+    $('to').value = 'To,\n' + priest + ',\n' + church + ',\n' + locality + ', P.O. ' + po + ',\nDt. ' + district + ', ' + state + '-' + pin + '.';
+    $('subj').value = 'Regarding Priestly Ordination';
+    $('sal').value = 'Dear and Respected Father,';
+    $('body').value = 'Peace and Good!\n\n'
+      + 'It is with much Joy I would like to inform you that **' + candidate + '**, S/o ' + father + ' & ' + mother + ' of ' + homeVillage + ' Village under your parish, is a Deacon for the Third Order Regular of Franciscans of St. Thomas Province, Bhagalpur, Bihar. After the completion of his Theological studies, Final Vows, and the Order of Diaconate, he is promoted to the Order of Priesthood at the hands of Most Rev. ' + bishop + ', Bishop of ' + dio + ', ' + dioState + '.\n\n'
+      + 'May I request you to announce banns in your esteemed parish to clear objections on faith and morals, if any, so that the priestly ordination could be approved. This information is also for your parish records. Kindly inform me in writing about the approval of the parish after the banns.\n\n'
+      + 'Thanking you for your kind help,';
+    $('sign').value = 'Fraternally yours,\n\n\n\n(Very Rev.) Fr. John Kochuchira, TOR\nMinister Provincial.';
+    $('tpl').value = 'banns';
+    changed();
+  }
+  function openBanns(fresh) {
+    var kept = {};
+    try { kept = JSON.parse(lsGet(bannsStoreKey()) || '{}'); } catch (e) {}
+    var defaults = { bishop: 'Kishor Kumar Kujur, DD', dio: 'Rourkela', dioState: 'Odisha' };
+    var vals = fresh ? Object.assign({}, defaults, kept) : Object.assign({}, defaults, kept, bannsVals);
+    bannsFields().forEach(function (f) {
+      var k = f.getAttribute('data-bk');
+      if (f.type === 'checkbox') f.checked = !!vals[k]; else f.value = vals[k] || '';
+    });
+    $('bannsmodal').hidden = false;
+    var first = bannsFields().filter(function (f) { return f.type !== 'checkbox' && !f.value; })[0] || $('b_candidate');
+    setTimeout(function () { first.focus(); }, 30);
+  }
+  function finishBanns() {
+    bannsVals = readBanns();
+    var keep = {}; BANNS_KEEP.forEach(function (k) { keep[k] = bannsVals[k]; });
+    lsSet(bannsStoreKey(), JSON.stringify(keep));
+    applyBanns(bannsVals); closeBanns();
+    setStatus('Banns letter filled in. Use “Edit banns details” to change the highlighted details.', 'ok');
+  }
+  $('bannsform').addEventListener('submit', function (ev) { ev.preventDefault(); finishBanns(); });
+  $('bannsskip').addEventListener('click', function () { bannsVals = readBanns(); applyBanns(bannsVals); closeBanns(); });
+  $('bannsedit').addEventListener('click', function () { openBanns(false); });
+  $('bannsform').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT' || ev.target.type === 'checkbox') return;
+    var f = bannsFields().filter(function (i) { return i.type !== 'checkbox'; }), k = f.indexOf(ev.target);
+    if (k > -1 && k < f.length - 1) { ev.preventDefault(); f[k + 1].focus(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !$('bannsmodal').hidden) { bannsVals = readBanns(); applyBanns(bannsVals); closeBanns(); }
+  });
 
   /* ---------- Dimissorial letter: a window for the details that change each time ---------- */
   var dimVals = {};
@@ -1547,6 +2115,7 @@ Your Name</textarea>
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('dimmodal').hidden) { dimVals = readDim(); applyDim(dimVals); closeDim(); } });
   $('tpl').addEventListener('change', function (e) {
     if (e.target.value === 'dimissorial') { openDim(true); return; }   // a window opens for the details that change each time
+    if (e.target.value === 'banns') { openBanns(true); return; }
     var t = templates[e.target.value]; if (!t) return;
     if (t.to && !$('to').value.trim()) $('to').value = t.to;
     $('subj').value = t.subj; $('sal').value = t.sal; $('body').value = t.body; changed();
@@ -1596,7 +2165,7 @@ Your Name</textarea>
       info = await api.getAll();
       fillMap(letters, info.letters); fillMap(recips, info.recipients); fillMap(subs, info.subjects); fillMap(reg, info.register);
       settings = info.settings || {};
-      me = info.me || null; gate(true);
+      me = info.me || null; lbLoadLibrary(); gate(true);
       try { await initStore(); await mergeLocal(); initPads(); await loadPad(); } catch (e) { storeNote = 'Problem reading your local storage: ' + ((e && e.message) || e); }
       $('who').textContent = me ? me.name : ''; $('connbtn').textContent = me ? 'Account' : 'Sign in'; $('syncchip').title = me ? 'Signed in as ' + me.name : 'Sync with Google Drive';
       var curRef = $('ref').value.trim();   // a ref made before we knew who you are is replaced by one in your own series
